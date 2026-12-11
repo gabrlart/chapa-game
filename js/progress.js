@@ -1,0 +1,3 @@
+// ===== desenho dos cadeados no mapa / seleção =====
+{ const _md = SCREENS.map.draw; SCREENS.map.draw = function () { _md.call(this); for (const n of MAP_NODES) if (!n.secret && stageLocked(n.id)) { G.fillStyle = 'rgba(0,0,0,0.65)'; G.fillRect(n.x - 13, n.y - 13, 26, 26); G.fillStyle = '#c8c8d0'; G.fillRect(n.x - 6, n.y - 2, 12, 9); G.strokeStyle = '#c8c8d0'; G.lineWidth = 2; G.beginPath(); G.arc(n.x, n.y - 3, 4, Math.PI, 0); G.stroke(); G.fillStyle = '#222'; G.fillRect(n.x - 1, n.y + 1, 2, 3); }
+    if (SA.lockT > 0) { G.fillStyle = 'rgba(0,0,0,0.8)'; G.fillRect(GW / 2 - 170, 100, 340, 20); T(SA.lockMsg, GW / 2, 106, '#ff7a6a', 8, 'center'); } }; }

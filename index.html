@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Chapa Game</title>
+<meta name="claude:search" content="Chapa Game: beat em up 8-bit de navegador, até 4 jogadores locais ou online (hostear/procurar mundo), 3 capítulos, save por nick.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="icon" href="data:,"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+body{display:flex;align-items:center;justify-content:center}
+canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+#touch{display:none;position:fixed;inset:0;pointer-events:none}
+#stick{position:absolute;left:4vmin;bottom:4vmin;width:28vmin;height:28vmin;border-radius:50%;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.3);pointer-events:auto}
+#knob{position:absolute;left:50%;top:50%;width:11vmin;height:11vmin;margin:-5.5vmin;border-radius:50%;background:rgba(255,210,60,.5)}
+.tb{position:absolute;width:14vmin;height:14vmin;border-radius:50%;pointer-events:auto;display:flex;align-items:center;justify-content:center;font:2.6vmin "Press Start 2P",monospace;color:#fff;border:2px solid rgba(255,255,255,.5)}
+.tb:active{filter:brightness(1.6)}
+#nickUI{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(8,5,15,.92);z-index:20;font-family:"Press Start 2P",monospace}
+#nickUI .nk{background:#16102a;border:3px solid #ffd23a;padding:24px 28px;text-align:center;color:#fff;max-width:88vw;box-shadow:0 0 0 4px #000}
+#nickUI h1{color:#ffd23a;font-size:22px;margin:0 0 14px}#nickUI p{font-size:10px;line-height:1.8;color:#c8b8e8;margin:0 0 14px}
+#nickUI input{font:14px "Press Start 2P",monospace;padding:10px;width:240px;max-width:70vw;background:#000;color:#fff;border:2px solid #8a7aa8;text-align:center;display:block;margin:0 auto 12px;-webkit-user-select:text;user-select:text}
+#nickUI button{font:12px "Press Start 2P",monospace;padding:10px 16px;margin:4px;background:#ffd23a;color:#1a0a00;border:0;cursor:pointer}#nickUI button.g{background:#3a2a5a;color:#ddd}
+#nickUI small{display:block;margin-top:12px;font-size:8px;color:#7affa0}
+</style>
+</head>
+<body>
+<canvas id="game" width="960" height="540"></canvas>
+<div id="touch">
+  <div id="stick"><div id="knob"></div></div>
+  <div class="tb" data-k="a" style="right:20vmin;bottom:6vmin;background:rgba(255,210,60,.35)">J</div>
+  <div class="tb" data-k="b" style="right:4vmin;bottom:16vmin;background:rgba(255,60,80,.35)">K</div>
+  <div class="tb" data-k="s" style="right:20vmin;bottom:24vmin;background:rgba(160,80,255,.4)">ESP</div>
+  <div class="tb" data-k="t" style="right:4vmin;bottom:34vmin;width:10vmin;height:10vmin;background:rgba(80,200,255,.3)">T</div>
+  <div class="tb" data-k="ro" style="right:36vmin;bottom:4vmin;width:11vmin;height:11vmin;background:rgba(120,255,140,.3)">E</div>
+  <div class="tb" data-k="st" style="left:50%;top:2vmin;width:16vmin;height:7vmin;border-radius:3vmin;margin-left:-8vmin;background:rgba(255,255,255,.15)">START</div>
+</div>
+<script src="js/pix.js"></script>
+<script src="js/body.js"></script>
+<script src="js/gunspr_data.js"></script>
+<script src="js/gunspr.js"></script>
+<script src="js/chapa_anims.js"></script>
+<script src="js/chars.js"></script>
+<script src="js/enemies.js"></script>
+<script src="js/badalo2.js"></script>
+<script src="js/front_chars.js"></script>
+<script src="js/front_final.js"></script>
+<script src="js/ch2_chars.js"></script>
+<script src="js/ch2_enemies.js"></script>
+<script src="js/ch3_chars.js"></script>
+<script src="js/portraits.js"></script>
+<script src="js/bg.js"></script>
+<script src="js/bg_ch3.js"></script>
+<script src="js/vfx.js"></script>
+<script src="js/vfxrun.js"></script>
+<script src="js/pfx_data.js"></script>
+<script src="js/pfx.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/data.js"></script>
+<script src="js/data_ch2.js"></script>
+<script src="js/cut.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/stage2.js"></script>
+<script src="js/systems2.js"></script>
+<script src="js/boss_data.js"></script>
+<script src="js/secret.js"></script>
+<script src="js/guns.js"></script>
+<script src="js/data_ch3.js"></script>
+<script src="js/cut_ch3.js"></script>
+<script src="js/skins_extra.js"></script>
+<script src="js/config.js"></script>
+<script src="js/account.js"></script>
+<script src="js/perks.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="js/screens.js"></script>
+<script src="js/net.js"></script>
+<script src="js/progress.js"></script>
+</body>
+</html>

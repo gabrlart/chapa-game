@@ -1,0 +1,45 @@
+CHAPA GAME — SITE ONLINE
+========================
+
+O QUE TEM NESTA PASTA
+- index.html + js/ + assets/  -> o jogo inteiro (é um site estático, não precisa de servidor próprio)
+- js/config.js                -> onde você liga o save na nuvem (opcional, explicado abaixo)
+
+COMO O ONLINE FUNCIONA
+- Quem clica em HOSTEAR MUNDO vira o "host": o jogo roda no PC dele.
+- Quem clica em PROCURAR MUNDO vê a lista de salas abertas (até 12 salas ao mesmo tempo, 4 jogadores por sala).
+  Entrou -> recebe a tela e o som do host ao vivo e controla o próprio personagem com o teclado/controle/toque.
+- O host escolhe a fase no mapa; na seleção de personagem cada um aperta J pra entrar e escolher.
+- A conexão é direta entre os jogadores (WebRTC/P2P). Para os jogadores se acharem, o site usa o PeerJS,
+  um servidor público e gratuito de "apresentação". Você NÃO precisa pagar servidor de jogo.
+- Dica: o host deve ter a melhor internet do grupo (é ele que manda o vídeo pra todo mundo).
+- Em algumas redes muito fechadas (escola/empresa/4G de algumas operadoras) a conexão P2P pode falhar.
+
+COMO COLOCAR NO AR (escolha UM, todos de graça)
+1) itch.io (o melhor pra jogo)
+   - Crie conta em itch.io -> "Upload new project" -> Kind of project: HTML
+   - Compacte o CONTEÚDO desta pasta (index.html na raiz do zip) e envie
+   - Marque "This file will be played in the browser" e tamanho 960 x 540 (ou "fullscreen button")
+   - Publique como Public. O link fica tipo: https://seunome.itch.io/chapa-game
+2) Netlify
+   - Entre em app.netlify.com/drop e ARRASTE esta pasta inteira. Pronto, ele dá um link https.
+3) GitHub Pages
+   - Crie um repositório, envie os arquivos, Settings -> Pages -> Branch main -> Save.
+IMPORTANTE: precisa ser https (os três acima já são). Abrir o index.html direto do PC (file://) não roda o online.
+
+SAVE POR NICK
+- Ao abrir o site, cada pessoa digita o NICK. Usando o mesmo nick depois, o save volta.
+- Sem configurar nada: o save fica guardado NAQUELE navegador/aparelho.
+- Para o nick funcionar em QUALQUER PC/celular (save na nuvem), ligue o Firebase (grátis):
+  1. console.firebase.google.com -> Adicionar projeto
+  2. Menu "Realtime Database" -> Criar banco de dados -> modo de teste
+  3. Em "Regras", cole e publique:
+       { "rules": { "saves": { "$nick": { ".read": true, ".write": true } } } }
+  4. Copie o endereço do banco (tipo https://chapa-game-default-rtdb.firebaseio.com)
+  5. Cole em js/config.js:  window.CHAPA_CONFIG = { cloudUrl: 'https://...firebaseio.com' };
+  6. Suba o site de novo.
+  Obs.: não tem senha — quem digitar o mesmo nick abre aquele save (do jeito que foi pedido: salvar pelo nome).
+
+CONTROLES
+P1: WASD anda · J soco · K forte · ESPAÇO especial · E esquiva · T provocar · P pausa
+No online, cada jogador usa o próprio teclado/controle (setas também funcionam). Segure ESC para sair da sala.
