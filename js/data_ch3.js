@@ -1,6 +1,6 @@
 // ===== CHAPTER 3 data: MIGUELENSE (Boteco → Robôs → Planalto) =====
-Object.assign(SPEAKERS, { XIXO: { img: 'XIXO', pitch: 90, col: '#ff9a3a' }, AURA: { img: 'AURA', pitch: 260, col: '#c07aff' }, 'JP FARMADOR': { img: 'JP FARMADOR', pitch: 115, col: '#3ac85a' }, 'ZÉ DO BOTECO': { pitch: 100, col: '#e8c060' }, 'JAPONÊS BETA': { pitch: 210, col: '#8ad0ff' }, 'MECHA-X01': { pitch: 60, col: '#ff5a5a' }, GENERAL: { pitch: 80, col: '#8aa86a' } });
-Object.assign(SPEAKER_SRC, { XIXO: ['c', 'xixo'], AURA: ['c', 'aura'], 'JP FARMADOR': ['c', 'jp'], 'ZÉ DO BOTECO': ['e', 'zeboteco'], 'JAPONÊS BETA': ['e', 'beta'], GENERAL: ['e', 'general'] });
+Object.assign(SPEAKERS, { XIXO: { img: 'XIXO', pitch: 90, col: '#ff9a3a' }, AURA: { img: 'AURA', pitch: 260, col: '#c07aff' }, 'JP FARMADOR': { img: 'JP FARMADOR', pitch: 115, col: '#3ac85a' }, 'ADILSON': { pitch: 100, col: '#e8c060' }, 'JAPONÊS BETA': { pitch: 210, col: '#8ad0ff' }, 'MECHA-X01': { pitch: 60, col: '#ff5a5a' }, GENERAL: { pitch: 80, col: '#8aa86a' } });
+Object.assign(SPEAKER_SRC, { XIXO: ['c', 'xixo'], AURA: ['c', 'aura'], 'JP FARMADOR': ['c', 'jp'], 'ADILSON': ['e', 'zeboteco'], 'JAPONÊS BETA': ['e', 'beta'], GENERAL: ['e', 'general'] });
 Object.assign(STAGE_BOSS, { '3-1': 'xixo', '3-2': 'aura', '3-3': 'jp' });
 CHAPTERS[2].stages = ['3-1', '3-2', '3-3'];
 MUSIC_FILES.mig1 = 'mig1'; MUSIC_FILES.mig2 = 'mig2'; MUSIC_FILES.mig3 = 'mig3';
@@ -26,7 +26,7 @@ for (let v = 0; v < 3; v++) {
     stance: { hF: [16, -42], hB: [6, -42], iF: 'trabuco', aF: 0, eye: 'base' }, custom: D => ENEMIES['carabina' + v].custom(D) }); }
 function hatHelmet(px, hv, hr) { const c = hv([1, -8]); px.order++; px.ell('helm', c[0], c[1], 10.5, 7.5, SOLDIER, { rot: hr }); px.cap('helmb', hv([-9, -3]), hv([11, -3]), 1.2, SOLDIER); }
 // mini-bosses
-ENEMIES.zeboteco = enemyDef({ id: 'zeboteco', name: 'ZÉ DO BOTECO', hp: 260, size: 1.12, look: { skin: MAT.skinT, build: BUILDS.chubby, hair: { t: 'buzz', m: MAT.hairWh || MAT.hairBk }, face: { eyes: 'normal', bigStache: 0xe8e4dc, angryBrow: 1 }, top: { t: 'tank', m: MAT.white }, bot: { t: 'pants', m: MAT.khaki, belt: MAT.leather }, shoes: { t: 'boot', m: MAT.brown } },
+ENEMIES.zeboteco = enemyDef({ id: 'zeboteco', name: 'ADILSON', hp: 260, size: 1.12, look: { skin: MAT.skinT, build: BUILDS.chubby, hair: { t: 'buzz', m: MAT.hairWh || MAT.hairBk }, face: { eyes: 'normal', bigStache: 0xe8e4dc, angryBrow: 1 }, top: { t: 'tank', m: MAT.white }, bot: { t: 'pants', m: MAT.khaki, belt: MAT.leather }, shoes: { t: 'boot', m: MAT.brown } },
   stance: { hF: [18, -40], hB: [8, -40], iF: 'trabuco', aF: 0, eye: 'angry' }, custom: D => ENEMIES.guapo.custom(D) });
 ENEMIES.mecha = enemyDef({ id: 'mecha', name: 'MECHA-X01', hp: 420, size: 1.65, look: { skin: ROBO_M[0], build: BUILDS.big, headFn: robotHead, top: { t: 'tactical', m: M('#ff8a4a', '#d0602a', '#8a3a14') }, bot: { t: 'pants', m: ROBO_M[0], belt: MAT.black }, shoes: { t: 'boot', m: MAT.black } },
   stance: { hF: [14, -40], hB: [-6, -38], eye: 'base' }, custom: D => ENEMIES.lapude.custom(D) });
@@ -96,7 +96,7 @@ Object.assign(STAGE_DATA, {
   '3-1': { name: 'BOTECO DA PRAÇA', music: 'mig2', len: 2600, shopX: 1260, enemies: ['bebum', 'peao'], vendor: ['moscou', 'chacal'],
     intro: [['MICANCA', 'Bem-vindos a Miguelense! A terra natal do Chapa.'], ['CHAPA', 'Eu não pisava aqui desde... aquilo.'], ['MOSCOU', 'Tem boteco? Fala que tem boteco.'], ['CHAPA', 'Tem. E o dono ainda me deve dinheiro.'], ['MICANCA', 'Foco! Tem um tal de Xixo mandando na praça da igreja.']],
     waves: [{ x: 260, e: [['bebum', 1], ['bebum', -1], ['peao', 1]] }, { x: 700, e: [['peao', 1], ['bebum', 1], ['peao', -1], ['bebum', -1]] }, { x: 1600, e: [['peao', 1], ['peao', 1], ['bebum', 1], ['bebum', -1], ['peao', -1]] },
-      { x: 1900, mini: 'zeboteco', say: [['ZÉ DO BOTECO', 'CHAPA?! Tu ainda me deve três cerveja e um torresmo!'], ['CHAPA', 'Coloca na conta, Zé.']] },
+      { x: 1900, mini: 'zeboteco', say: [['ADILSON', 'CHAPA?! O Adilson não esqueceu: tu me deve três cerveja e um torresmo!'], ['CHAPA', 'Coloca na conta, Adilson.']] },
       { x: 2200, e: [['peao', 1], ['bebum', 1], ['peao', -1], ['peao', 1], ['bebum', -1]] }, { x: 2350, boss: 'xixo' }],
     bossIntro: [['XIXO', 'Eu não esperava que você ia voltar pra cá, Chapa.'], ['XIXO', 'A Aura é minha.'], ['XIXO', 'E você nunca irá me derrotar, seu otário!']],
     bossOutro: [['XIXO', '...Ela me largou também, sabia? Sumiu com outro.'], ['CHAPA', 'Ela me traiu... e traiu você também, Xixo.'], ['XIXO', 'Então bora atrás dela. Juntos.'], ['MICANCA', 'Mais um pro time! E o Xixo entende de máquina... coisa que essa cidade vai precisar.']] },

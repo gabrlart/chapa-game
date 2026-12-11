@@ -47,7 +47,7 @@ function updStage(dt) {
       st.lockX = null; st.wave++; if (wv.mini) { AUD.play(st.SD.music); st.npc = null; } if (wv.boss) { st.phase = 'outro'; st.bossDone = true; AUD.play('victory'); for (const p of st.players) if (!p.down) setSt(p, 'win'); setTimeout(() => { if (S !== st) return; if (CUTS[st.id + 'out']) playCut(st.id + 'out', () => stageClear()); else startDialog(st.SD.bossOutro, () => stageClear()); }, 1400); } else { st.goT = 2.6; AUD.tone(880, 0.1, 'square', 0.08); AUD.tone(1175, 0.15, 'square', 0.08, 0, 0.1); } } }
   if (st.goT > 0) st.goT -= dt;
   // shop
-  const sx = st.SD.shopX; if (st.lockX === null && !st.bossDone) for (const p of st.players) if (!p.down && Math.abs(p.x - sx) < 34 && inp(p.dev).pa && !st.enemies.some(e => e.hp > 0)) { if (!st.voted) { st.voted = 1; startVote(p); break; } st.shop = { sel: 0, p, msg: '' }; AUD.play('shop'); AUD.file('kazoo', 0.4); }
+  const sx = st.SD.shopX; if (st.lockX === null && !st.bossDone) for (const p of st.players) if (!p.down && Math.abs(p.x - sx) < 34 && inp(p.dev).pa && !st.enemies.some(e => e.hp > 0)) { if (!p.shopUI) { openShopP(p); } }
   st.shake *= Math.pow(0.002, dt); if (st.shake < 0.3) st.shake = 0; st.flash = Math.max(0, st.flash - dt * 2.5);
 }
 function stageClear() {

@@ -41,5 +41,5 @@ SAVE POR NICK
   Obs.: não tem senha — quem digitar o mesmo nick abre aquele save (do jeito que foi pedido: salvar pelo nome).
 
 CONTROLES
-P1: WASD anda · J soco · K forte · ESPAÇO especial · E esquiva · T provocar · P pausa
+P1: WASD anda · J fraco · K forte · ESPAÇO especial · E esquiva · U QUEBRE AS CORRENTES · T provocar · P pausa (controle: LB = correntes)
 No online, cada jogador usa o próprio teclado/controle (setas também funcionam). Segure ESC para sair da sala.
