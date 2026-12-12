@@ -6,7 +6,7 @@ function evx(o) { (S.evx = S.evx || []).push(Object.assign({ t: 0 }, o)); return
 { const _uh = updHelis; updHelis = function (dt) { _uh(dt); if (!S || !S.evx) return; for (const o of S.evx) { o.t += dt; if (o.upd) o.upd(o, dt); } S.evx = S.evx.filter(o => !o.dead && o.t < (o.dur || 99)); }; }
 EVO_FX.push(() => { if (!S.evx) return; for (const o of S.evx) if (o.draw) o.draw(o); });
 const beastLook = (extra) => (L) => Object.assign({}, L, { fb: FB.beast }, extra || {});
-const GUB = { gF: [16, -64], gB: [4, -60], eF: [20, -48], eB: [-8, -46], fL: [-14, 0], fR: [14, 0], y: 2 };
+const GUB = { gF: [30, -80], gB: [-24, -82], eF: [38, -60], eB: [-32, -62], fL: [-20, 0], fR: [20, 0], y: 3, cr: 6 };
 // ---------------- CIGANO MAN ----------------
 { const D = evoChar('cigano', { aura: [[170, 80, 255], [60, 140, 255]], halo: '#ff2a4a', size: 1.08, weak: 'Mão de Fogo', strong: 'Redemoinho de Raio', special: 'Chuva de Espinhos',
     kit: K => { K.atk = [{ t: 0.08, reach: 40, dmg: 11 }, { t: 0.09, reach: 40, dmg: 11 }, { t: 0.14, reach: 46, dmg: 17, heavy: 1 }]; K.atk.forEach((a, i) => a.fn = p => { const c = i % 2 ? [60, 140, 255] : [170, 80, 255]; addParts(p.x + p.face * 30, p.y, 50, 8, [c, [255, 255, 255]], { spd: 90, up: 60, life: 0.4, size: 2, glow: true }); }); K.strong = { t: 0.05, spin: 1, dmg: 4 }; return K; },
