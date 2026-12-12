@@ -14,3 +14,9 @@ const GUN_NERF = { jp: 0.68, abilaba: 0.72, chacal: 0.7, moscou: 0.85 };
 { const _dp = dmgPlayer; dmgPlayer = function (p, dmg, dir, heavy, src) { if (p && p.cid && CHARS[p.cid] && CHARS[p.cid].evo) dmg *= 0.65; return _dp(p, dmg, dir, heavy, src); }; }
 // --- forte do Abilaba e do Moscou gasta 2 balas
 { const _sh = strongHit; strongHit = function (p, s) { const b = baseOf(p.cid); if ((b === 'abilaba' || b === 'moscou') && gunOf(p)) { gunInit(p); if (p.ammo < 2) { p.reloadPending = 1; addFx({ k: 'num', x: p.x, y: p.y, z: 80, v: 'SEM BALA!', col: '#ff6a4a' }); SFX.step && SFX.step(); return; } p.ammo -= 2; if (p.ammo <= 0) p.reloadPending = 1; } return _sh(p, s); }; }
+// --- sons de meme (volume baixo) quando um inimigo morre
+const MEME_SFX = ['bruh', 'oof', 'vineboom', 'amongus', 'fortnite', 'mchurt', 'xperror', 'cavalo', 'errou', 'tome', 'pipe'];
+{ const _ul = AUD.unlock.bind(AUD); AUD.unlock = function () { const first = !this.ctx; _ul(); if (first && this.ctx) for (const m of MEME_SFX) this.loadFile('meme_' + m); }; }
+let memeSfxLast = 0;
+function memeDeath(e) { const now = performance.now(); if (now - memeSfxLast < 280) return; memeSfxLast = now; const pick = () => { const m = e.boss ? (Math.random() < 0.5 ? 'vineboom' : 'pipe') : MEME_SFX[Math.floor(Math.random() * MEME_SFX.length)]; AUD.file('meme_' + m, e.boss ? 0.32 : 0.16, 0.95 + Math.random() * 0.1); }; typeof noSim === 'function' ? noSim(pick) : pick(); }
+{ const _de = dmgEnemy; dmgEnemy = function (e, dmg, dir, heavy, src, opt) { const alive = e && e.hp > 0; const r = _de(e, dmg, dir, heavy, src, opt); if (alive && e.hp <= 0 && !e.friendly) memeDeath(e); return r; }; }
