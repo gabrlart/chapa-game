@@ -110,7 +110,7 @@ function updPlayer(p, dt) {
   if (I.ps) { if (p.cid === 'micanca' && p.form === 'blue') { p.form = 'gold'; p.formT = 6; setSt(p, 'gorilla'); ultimate(p, 'GORILA DOURADO'); } else if (!busy && p.sp >= 100) special(p); else if (p.sp < 100) SFX.back(); }
   if (!busy && I.pt) { emote(p, { delicia: 'heart', moscou: 'music', chapa: 'think', buolho: 'happy', micanca: 'idea', lelinho: 'music' }[p.cid] || 'angry', { force: 1 }); for (const e of S.enemies) if (e.hp > 0 && !e.boss && Math.abs(e.x - p.x) < 200 && Math.random() < 0.5) emote(e, 'angry'); setSt(p, 'taunt'); p.sp = Math.min(100, p.sp + 4); SFX.voice(D.voice || 160); }
   // hit frames
-  if (p.st.startsWith('atk') && K.atk && !p.hitDone) { const a = K.atk[+p.st[3] - 1]; if (p.stT >= a.t) { p.hitDone = 1;
+  if (p.st.startsWith('atk') && K.atk && !p.hitDone) { const a = K.atk[+p.st[3] - 1]; if (p.stT >= a.t) { p.hitDone = 1; if (a.fn) a.fn(p, a);
     if (a.proj) { proj(p, a.proj, a.dmg, { z: 44 }); if (a.dbl) proj(p, a.proj, a.dmg, { z: 40, y: p.y + 3 }); if (a.proj === 'bullet') SFX.shot(); else SFX.magic(); }
     if (a.slash) fx('slash', { x: p.x + p.face * 30, y: gy(p.y) - 48, facing: p.face, size: 0.9, tilt: +p.st[3] === 3 ? -0.8 : 0 });
     if (p.cid === 'badalo' && p.st === 'atk3') fx('lightning', { kind: 'impact', x: p.x + p.face * 26, y: gy(p.y) - 80, size: 0.5, sparks: 24, colors: PURPLE_V });
