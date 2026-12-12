@@ -8,7 +8,7 @@ for (const id of ['xixo', 'aura', 'jp', 'thaigo', 'alemao', 'xixoforce', 'lelinh
   const E = CHARS[id + '_evo']; if (E && E.anims && !E.base_roll) E.anims.roll = D.anims.roll; }
 
 // --- ultimate da Aura: mesma fala, agora uma explosão de aura em área (ondas que crescem)
-{ const _sp = special; special = function (p) { _sp(p); if (!S || baseOf(p.cid) !== 'aura' || isEvo(p.cid)) return; p.spDur = 2.4; p.inv = Math.max(p.inv, 2.6); AUD.file('freeze', 0.5); S.flash = 0.2;
+{ const _sp = special; special = function (p) { _sp(p); if (!S || baseOf(p.cid) !== 'aura' || isEvo(p)) return; p.spDur = 2.4; p.inv = Math.max(p.inv, 2.6); AUD.file('freeze', 0.5); S.flash = 0.2;
     PFX.on('power-up-aura', p, { fz: 0, sc: 1.3, loop: true, dur: 2.2, add: true });
     evx({ dur: 3.2, p, hl: [new Set(), new Set(), new Set()], upd: (o, dt) => { if (o.t < 0.9) { p.z = Math.min(16, o.t * 30); return; } p.z = Math.max(0, (p.z || 0) - dt * 40);
         for (let w = 0; w < 3; w++) { const tw = o.t - 0.9 - w * 0.35; if (tw < 0 || tw > 0.9) continue; const r = 30 + tw * 260; for (const e of S.enemies) { if (e.hp <= 0 || o.hl[w].has(e)) continue; const d = Math.hypot(e.x - p.x, (e.y - p.y) * 2); if (d < r && d > r - 70) { o.hl[w].add(e); dmgEnemy(e, w === 2 ? 34 : 22, Math.sign(e.x - p.x) || 1, true, p, { col: [190, 90, 255] }); e.kb = (Math.sign(e.x - p.x) || 1) * 200; } } }

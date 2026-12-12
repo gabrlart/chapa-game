@@ -50,7 +50,7 @@ function drawXStand(s) { const p = s.p; const fade = Math.min(1, s.t / 0.25, (s.
     if (S.thinkT > 0) { const a = Math.min(1, S.thinkT); G.fillStyle = `rgba(20,30,60,${0.25 * a})`; G.fillRect(0, 0, GW, GH); } }; }
 // emotes novos usados pelo Alemão (se não existirem, cai no padrão)
 Object.assign(ART_FOCUS, { THAIGO: [240, 300], ALEMAO: [250, 330], 'XIXO FORCE': [300, 330], CID: [200, 520] });
-{ const _b = bust; bust = function (D, L, W, sc, o = {}) { if (!D || !D.sheetChar) return _b(D, L, W, sc, o); const sh = (L && L.sheet) || 'black', key = 'cidbust|' + sh + '|' + W + '|' + sc; if (BUST[key]) return BUST[key]; const c = document.createElement('canvas'); c.width = W; c.height = W; const im = CID_SHEETS[sh]; if (im) { const g = c.getContext('2d'); g.imageSmoothingEnabled = false; const s = 44; g.drawImage(im, 66, 62, s, s, 0, 0, W, W); BUST[key] = c; } return c; }; }
+{ const _b = bust; bust = function (D, L, W, sc, o = {}) { if (!D || !D.sheetChar) return _b(D, L, W, sc, o); const sh = (L && L.sheet) || 'black', key = 'cidbust|' + sh + '|' + W + '|' + sc; if (BUST[key]) return BUST[key]; const c = document.createElement('canvas'); c.width = W; c.height = W; const im = CID_SHEETS[sh]; if (im) { const g = c.getContext('2d'); g.imageSmoothingEnabled = false; const s = sh.startsWith('dog') ? 22 : 44; g.drawImage(im, sh.startsWith('dog') ? 74 : 66, sh.startsWith('dog') ? 88 : 62, s, s, 0, 0, W, W); BUST[key] = c; } return c; }; }
 // ---------- progressão dos caps. 4/5 ----------
 STAGE_SEQ.push('4-1', '4-2', '4-3', '5-1', '5-2', '5-3');
 { const _tg = tryGore; tryGore = function (e, s, d) { if (e.D && e.D.sheetChar) return; return _tg(e, s, d); }; }
