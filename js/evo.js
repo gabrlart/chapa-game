@@ -10,7 +10,7 @@ const EAT = {};
 // ---------- criação da forma evoluída ----------
 function evoChar(base, o) { const B = CHARS[base]; if (!B) return; const eid = base + '_evo';
   const D = Object.assign({}, B, { id: eid, evo: 1, base, title: o.title || 'Forma Evoluída', size: (B.size || 1) * (o.size || 1.1), auraCols: o.aura || [B.col], auraStyle: o.style || 'fire', weak: o.weak || B.weak, strong: o.strong || B.strong, special: o.special || B.special, ultName: o.special ? o.special.toUpperCase() + '!' : B.ultName, secret: 0, unlockCard: 0 });
-  D.skins = B.skins.map(([n, L]) => [n, o.look ? o.look(Object.assign({}, L), n) : L]);
+  D.skins = B.skins.map(([n, L]) => [n, o.look ? o.look(Object.assign({}, L), n) : L]); D.lookFn = o.look;
   D.anims = Object.assign({}, B.anims); if (o.anims) Object.assign(D.anims, o.anims(D));
   CHARS[eid] = D; KIT[eid] = o.kit ? o.kit(JSON.parse(JSON.stringify(KIT[base] || { atk: [] }))) : KIT[base]; if (typeof GUNS !== 'undefined' && GUNS[base]) GUNS[eid] = GUNS[base];
   if (o.sp) EVO_SP[eid] = o.sp; if (o.st) EVO_ST[eid] = o.st; if (o.tick) EVO_TICK[eid] = o.tick; if (o.draw) EVO_DRAW[eid] = o.draw; EVO[base] = eid; return D; }
