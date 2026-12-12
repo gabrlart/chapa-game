@@ -2,12 +2,12 @@
 // Para salvar na nuvem (o mesmo nick em qualquer PC/celular), preencha CHAPA_CONFIG.cloudUrl em js/config.js
 const ACC = { nick: null, key: null, guest: true, cloudT: 0, status: '' };
 const ALL_STAGES = ['1-1', '1-2', '1-3', '2-1', '2-2', '2-3', '3-1', '3-2', '3-3', '1-S', '1-X', '2-S'];
-function freshSave() { return { opt: { music: 0.2, sfx: 0.7, shake: true, diff: 1 }, cleared: {}, secrets: {}, cards: {}, coins: 0, chains: 0, seenChains: 0, ts: 0 }; }
+function freshSave() { return { opt: { master: 0.5, music: 0.45, sfx: 0.85, voice: 0.85, av: 2, shake: true, diff: 1 }, cleared: {}, secrets: {}, cards: {}, coins: 0, chains: 0, seenChains: 0, ts: 0 }; }
 function nickKey(n) { return n.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9_-]/g, '_').slice(0, 20); }
 function cloudUrl() { const u = (window.CHAPA_CONFIG && CHAPA_CONFIG.cloudUrl || '').trim(); return /^https:\/\//.test(u) ? u.replace(/\/+$/, '') : ''; }
 async function cloudGet(key) { const u = cloudUrl(); if (!u) return null; try { const r = await fetch(u + '/saves/' + key + '.json'); if (!r.ok) return null; return await r.json(); } catch (e) { return null; } }
 function cloudPut(key, data) { const u = cloudUrl(); if (!u) return; fetch(u + '/saves/' + key + '.json', { method: 'PUT', body: JSON.stringify(data) }).then(r => { ACC.status = r.ok ? 'salvo na nuvem' : 'erro ao salvar na nuvem'; }).catch(() => { ACC.status = 'sem conexão (salvo no aparelho)'; }); }
-function applySave(d) { const F = freshSave(); SAVE = Object.assign(F, d || {}, { opt: Object.assign(F.opt, (d && d.opt) || {}) }); SAVE.cleared = SAVE.cleared || {}; SAVE.secrets = SAVE.secrets || {}; SAVE.cards = SAVE.cards || {}; }
+function applySave(d) { const F = freshSave(); SAVE = Object.assign(F, d || {}, { opt: Object.assign(F.opt, d && d.opt ? { av: 1 } : {}, (d && d.opt) || {}) }); AUD.vol(); SAVE.cleared = SAVE.cleared || {}; SAVE.secrets = SAVE.secrets || {}; SAVE.cards = SAVE.cards || {}; }
 async function loginNick(nick) { ACC.nick = nick.trim().slice(0, 16); ACC.key = nickKey(nick); ACC.guest = false; let loc = null; try { loc = JSON.parse(localStorage.getItem('chapagame:nick:' + ACC.key) || 'null'); } catch (e) { }
   const cl = await cloudGet(ACC.key); const best = [loc, cl].filter(Boolean).sort((a, b) => (b.ts || 0) - (a.ts || 0))[0] || null; applySave(best); ACC.status = best ? (cl && best === cl ? 'save carregado da nuvem' : 'save carregado') : 'save novo criado'; save(); }
 function guestLogin() { ACC.nick = 'Convidado' + Math.floor(Math.random() * 900 + 100); ACC.key = null; ACC.guest = true; applySave(null); ACC.status = 'convidado (não salva)'; }
