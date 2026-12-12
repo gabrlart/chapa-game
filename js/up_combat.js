@@ -47,8 +47,12 @@ goreFrame = function (o, f, x, y) { const fresh = o.gore && o.goreNew; const r =
     const pool = o.gore === 'boom' ? ['skull', 'eye', 'eye', 'bone', 'organ', 'gut'] : o.gore === 'head' ? ['bone', 'eye', 'organ'] : ['bone', 'bone', 'gut', 'organ', 'rib'];
     for (const k of pool.concat(Math.random() < 0.5 ? ['gut', 'organ'] : [])) (S.gibs = S.gibs || []).push({ c: GUTS[k], x: o.x, y: o.y + rnd(-3, 3), z: z + rnd(-6, 6), vx: (o.goreDir || 1) * rnd(-40, 160), vz: rnd(260, 520), rot: rnd(0, 6), vr: rnd(-16, 16), face: Math.random() < 0.5 ? 1 : -1, t: 0, sc: 1 }); } return r; };
 // ---------- músicas ----------
-Object.assign(MUSIC_FILES, { misterios: 'misterios', sonhos: 'sonhos', raindrop: 'raindrop', gordada: 'gordada' });
-STAGE_DATA['1-1'].music = 'misterios'; STAGE_DATA['1-2'].music = 'sonhos'; STAGE_DATA['1-3'].music = 'gordada'; STAGE_DATA['2-2'].music = 'raindrop'; if (STAGE_DATA['1-S']) STAGE_DATA['1-S'].music = 'misterios'; if (STAGE_DATA['1-X']) STAGE_DATA['1-X'].music = 'sonhos';
+Object.assign(MUSIC_FILES, { gordada: 'gordada', pedrita: 'pedrita', carla: 'carla', cc10: 'cc10', cc4b: 'cc4b', cc4a: 'cc4a', cc4: 'cc4', cc3: 'cc3', cc2: 'cc2' });
+// fases sem música própria: sorteia uma das novas a cada vez que a fase começa
+const MUSIC_POOL = ['pedrita', 'carla', 'cc10', 'cc4b', 'cc4a', 'cc4', 'cc3', 'cc2'], MUSIC_RANDOM = ['1-1', '1-2', '2-2', '1-S', '1-X', '2-S'];
+STAGE_DATA['1-3'].music = 'gordada';
+{ const _ss = startStage; startStage = function (id, ...a) { if (MUSIC_RANDOM.includes(id) && STAGE_DATA[id]) { const prev = STAGE_DATA[id].music; let m; do { m = MUSIC_POOL[Math.floor(Math.random() * MUSIC_POOL.length)]; } while (m === prev && MUSIC_POOL.length > 1); STAGE_DATA[id].music = m; } return _ss(id, ...a); }; }
+for (const id of MUSIC_RANDOM) if (STAGE_DATA[id]) STAGE_DATA[id].music = MUSIC_POOL[MUSIC_RANDOM.indexOf(id) % MUSIC_POOL.length];
 // ---------- cartazes com memes ----------
 const MEMES = new Image(); MEMES.src = 'assets/img/memes.png'; const MEME_N = 40, MEME_SKIP = [1, 38];
 function drawPoster(g, x, y, kind, idx) { const W = 34, H = 46; const pal = kind === 'wanted' ? ['#e8d4a0', '#5a3a1a'] : kind === 'missing' ? ['#f4f4ee', '#1a1a1a'] : ['#2a5ad8', '#ffd040'];
