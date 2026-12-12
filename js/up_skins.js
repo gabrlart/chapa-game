@@ -34,7 +34,7 @@ function updShopP(p) { const U = p.shopUI, I = inp(p.dev); U.t += 1 / 60; const 
   spend(p, pr); addSkin(p, i); p.skin = i; U.msg = 'Roupa nova! ' + D.skins[i][0]; SFX.coin(); PFX.on('level-up', p, { fz: 30, sc: 0.8, add: true }); }
 function drawShopsP() { S.players.forEach((p, pi) => { const U = p.shopUI; if (!U) return; const W = 228, H = 226, x = pi % 2 ? GW - W - 6 : 6, y = 22, k = Math.min(1, U.t * 5), D = CHARS[p.cid];
   G.save(); G.globalAlpha = k; woodPanel(x, y, W, H, 1); G.fillStyle = 'rgba(10,6,2,0.55)'; G.fillRect(x + 8, y + 26, W - 16, H - 50);
-  const V = S.SD.vendor || ['micanca']; const vc = V[0]; const vf = frameOf(CHARS[vc], CHARS[vc].skins[0][1], 'idle', S.t, 'shopv' + vc); G.drawImage(vf, x + 24 - vf.ox * 0.7, y + 22 - vf.oy * 0.7 + 40, vf.width * 0.7 / (vf.res || 1), vf.height * 0.7 / (vf.res || 1));
+  const V = S.SD.vendor || ['micanca']; const vc = V[0]; const vf = frameOf(VCH(vc), VCH(vc).skins[0][1], 'idle', S.t, 'shopv' + vc); G.drawImage(vf, x + 24 - vf.ox * 0.7, y + 22 - vf.oy * 0.7 + 40, vf.width * 0.7 / (vf.res || 1), vf.height * 0.7 / (vf.res || 1));
   T(U.tab === 'itens' ? 'LOJINHA · P' + (pi + 1) : 'ROUPAS · ' + D.name.slice(0, 10), x + 52, y + 8, '#ffd23a', 8); T('$ ' + coinsAvail(p), x + W - 10, y + 8, '#ffe08a', 8, 'right');
   if (U.tab === 'itens') SHOP.forEach((it, i) => { const yy = y + 32 + i * 30, sel = i === U.sel; if (sel) { G.fillStyle = 'rgba(255,200,60,0.22)'; G.fillRect(x + 50, yy - 3, W - 60, 27); G.fillStyle = '#ffd23a'; G.fillRect(x + 50, yy - 3, 2, 27); }
       shopIcon(it, x + 64, yy + 10); T(it.n, x + 80, yy, sel ? '#ffd23a' : '#fff', 8); T(it.d, x + 80, yy + 11, '#bba', 8); if (it.price) T(it.price + '$', x + W - 12, yy, coinsAvail(p) >= it.price ? '#7aff8a' : '#ff7a6a', 8, 'right'); });

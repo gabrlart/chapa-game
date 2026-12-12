@@ -66,7 +66,7 @@ function updDialog(dt, H = S) {
   if (L[0] === 'CHOICE') { if (anyP('pok')) { SFX.ok(); D.i++; } return; }
   const spd = 34; const prev = Math.floor(D.ch); D.ch += dt * spd; const n = Math.floor(D.ch);
   if (n > prev && n <= L[1].length && L[1][n - 1] !== ' ' && n % 2 === 0) SFX.voice((SPEAKERS[L[0]] || {}).pitch || 160);
-  if (anyP('pok') || anyP('pa')) { if (n < L[1].length) D.ch = 999; else { D.i++; D.ch = 0; SFX.sel(); } }
+  if (anyP('pst')) { if (n < L[1].length) D.ch = 999; else { D.i++; D.ch = 0; SFX.sel(); } }
 }
 function drawDialog(H = S) {
   const D = H.dlg, L = D.lines[D.i]; if (!L) return;
@@ -75,13 +75,13 @@ function drawDialog(H = S) {
   let tx = 16; const typing = Math.floor(H.dlg.ch) < L[1].length; const bb = speakerBust(L[0], 66, 1.9, typing && Math.floor(H.t * 9) % 2, (H.t % 3.1) < 0.13);
   if (bb) { const col = sp.col ? [parseInt(sp.col.slice(1, 3), 16), parseInt(sp.col.slice(3, 5), 16), parseInt(sp.col.slice(5, 7), 16)] : [120, 90, 160]; portraitFrame(14, 190, 66, col, H.t); G.drawImage(bb, 14, 190); G.strokeStyle = sp.col || '#fff'; G.strokeRect(13.5, 189.5, 67, 67); tx = 88; }
   T(L[0], tx, 192, sp.col || '#fff'); const shown = L[1].slice(0, Math.floor(D.ch)); TW(shown, tx, 206, GW - tx - 18, '#fff', 8, 12);
-  if (Math.floor(D.ch) >= L[1].length && Math.floor(H.t * 3) % 2) T('▼', GW - 26, 250, '#ffd23a');
+  if (Math.floor(D.ch) >= L[1].length && Math.floor(H.t * 3) % 2) T('ENTER ▼', GW - 56, 250, '#ffd23a');
 }
 // ---------------- shop ----------------
 function updShop() { const sh = S.shop, I = inp(sh.p.dev); if (I.pu || anyP('pu')) { sh.sel = (sh.sel + SHOP.length - 1) % SHOP.length; SFX.sel(); } if (I.pd || anyP('pd')) { sh.sel = (sh.sel + 1) % SHOP.length; SFX.sel(); }
   if (anyP('pok')) { const it = SHOP[sh.sel]; if (!it.f) { sh.msg = 'Tudo liberado nesta versão!'; SFX.ok(); } else if (S.coins + SAVE.coins < it.price) { sh.msg = 'Moeda insuficiente, parceiro.'; SFX.back(); } else { if (S.coins >= it.price) S.coins -= it.price; else { SAVE.coins -= it.price - S.coins; S.coins = 0; } for (const p of S.players) if (!p.down) it.f(p); sh.msg = 'Comprado! Valeu, freguês!'; SFX.coin(); } }
   if (anyP('pb') || anyP('pback')) { S.shop = null; AUD.play(S.SD.music); } }
-function drawShop() { const sh = S.shop; G.fillStyle = 'rgba(0,0,0,0.6)'; G.fillRect(0, 0, GW, GH); box(60, 30, 360, 210); const V = S.SD.vendor || ['micanca']; V.forEach((cid, i) => { const D = CHARS[cid]; const f = frameOf(D, D.skins[cid === 'micanca' ? 4 : 0][1], cid === 'moscou' ? 'taunt' : 'idle', S.t, 'shop' + cid); G.drawImage(f, 100 + i * 26 - f.ox, 205 - f.oy); }); T(V.length > 1 ? 'MOSCOU & ABILABA' : 'LOJINHA DO MICANCA', 150, 42, '#ffd23a'); T('MOEDAS: ' + (S.coins + SAVE.coins), 150, 58, '#ffe08a');
+function drawShop() { const sh = S.shop; G.fillStyle = 'rgba(0,0,0,0.6)'; G.fillRect(0, 0, GW, GH); box(60, 30, 360, 210); const V = S.SD.vendor || ['micanca']; V.forEach((cid, i) => { const D = VCH(cid); const f = frameOf(D, D.skins[cid === 'micanca' ? 4 : 0][1], cid === 'moscou' ? 'taunt' : 'idle', S.t, 'shop' + cid); G.drawImage(f, 100 + i * 26 - f.ox, 205 - f.oy); }); T(S.SD.vendorName || (V.length > 1 ? 'MOSCOU & ABILABA' : 'LOJINHA DO MICANCA'), 150, 42, '#ffd23a'); T('MOEDAS: ' + (S.coins + SAVE.coins), 150, 58, '#ffe08a');
   SHOP.forEach((it, i) => { const y = 80 + i * 32, sel = i === sh.sel; if (sel) { G.fillStyle = 'rgba(255,210,60,0.18)'; G.fillRect(146, y - 4, 262, 28); } T((sel ? '▶ ' : '  ') + it.n, 150, y, sel ? '#ffd23a' : '#fff'); T(it.d, 166, y + 12, '#bbb', 8); T(it.price ? it.price + '$' : '—', 370, y, '#ffe08a'); });
   T(sh.msg, 150, 212, '#7aff8a'); T('J compra · K sai', 150, 226, '#aaa'); }
 // ---------------- pause ----------------
@@ -94,7 +94,7 @@ function drawStage() { if (CUT || VC) { drawCut(); return; }
   drawStageBack(st.bg, G, st.camX, t);
   const X = x => Math.round(x - st.camX);
   // shop stand
-  const sx = X(st.SD.shopX); if (sx > -60 && sx < GW + 60 && !st.bossDone) { G.fillStyle = '#5a3a1a'; G.fillRect(sx - 30, sy(-6) - 30, 60, 30); G.fillStyle = '#ffd23a'; G.fillRect(sx - 34, sy(-6) - 44, 68, 14); T('LOJA', sx - 16, sy(-6) - 41, '#3a1a0a'); (st.SD.vendor || ['micanca']).forEach((cid, i) => { const D = CHARS[cid]; const f = frameOf(D, D.skins[0][1], cid === 'moscou' ? 'taunt' : 'idle', t, 'stand' + cid); G.save(); G.translate(sx + 4 + i * 22, sy(-6)); G.scale(-1, 1); G.drawImage(f, -f.ox, -f.oy); G.restore(); }); if (st.players.some(p => Math.abs(p.x - st.SD.shopX) < 34) && st.lockX === null) T('J: LOJA', sx - 26, sy(-6) - 60, '#fff'); }
+  const sx = X(st.SD.shopX); if (sx > -60 && sx < GW + 60 && !st.bossDone) { G.fillStyle = '#5a3a1a'; G.fillRect(sx - 30, sy(-6) - 30, 60, 30); G.fillStyle = '#ffd23a'; G.fillRect(sx - 34, sy(-6) - 44, 68, 14); T('LOJA', sx - 16, sy(-6) - 41, '#3a1a0a'); (st.SD.vendor || ['micanca']).forEach((cid, i) => { const D = VCH(cid); const f = frameOf(D, D.skins[0][1], cid === 'moscou' ? 'taunt' : 'idle', t, 'stand' + cid); G.save(); G.translate(sx + 4 + i * 22, sy(-6)); G.scale(-1, 1); G.drawImage(f, -f.ox, -f.oy); G.restore(); }); if (st.players.some(p => Math.abs(p.x - st.SD.shopX) < 34) && st.lockX === null) T('J: LOJA', sx - 26, sy(-6) - 60, '#fff'); }
   // warnings + zones
   for (const w of st.warns) { const a = 0.25 + 0.35 * Math.abs(Math.sin(w.t * 14)); G.fillStyle = `rgba(255,30,40,${a})`; if (w.k === 'c' && w.pfx) { } else if (w.k === 'c') { G.beginPath(); G.ellipse(X(w.x), sy(w.y), w.r, w.r * 0.45, 0, 0, 7); G.fill(); G.strokeStyle = '#ff3a3a'; G.stroke(); } else { const x0 = X(Math.min(w.x0, w.x1)), x1 = X(Math.max(w.x0, w.x1)); G.fillRect(x0, sy(w.y) - w.w / 2, x1 - x0, w.w); } }
   for (const d of st.decals) { const a = d.t < 5 ? 1 : 1 - (d.t - 5); const x = X(d.x), y = sy(d.y), k = Math.min(1, d.t * 8), r = d.r * k; G.globalAlpha = a; G.fillStyle = '#2a2026'; G.beginPath(); G.ellipse(x, y, r * 1.15, r * 0.38, 0, 0, 7); G.fill(); G.fillStyle = '#120c10'; G.beginPath(); G.ellipse(x, y + 1, r * 0.8, r * 0.24, 0, 0, 7); G.fill(); G.fillStyle = '#5a4a48'; for (let i = 0; i < 10; i++) { const an = i / 10 * 6.283 + d.seed; G.fillRect(Math.round(x + Math.cos(an) * r * 1.2), Math.round(y + Math.sin(an) * r * 0.42) - 1, 3, 2); } G.strokeStyle = '#140e12'; G.lineWidth = 1; for (let i = 0; i < 5; i++) { const an = i * 1.3 + d.seed; G.beginPath(); G.moveTo(x + Math.cos(an) * r, y + Math.sin(an) * r * 0.35); G.lineTo(x + Math.cos(an) * r * 1.8, y + Math.sin(an + 0.3) * r * 0.6); G.stroke(); } if (d.t < 1) glow(x, y - 4, r * 1.6, [255, 160, 80], 0.5 * (1 - d.t)); G.globalAlpha = 1; }

@@ -1,5 +1,5 @@
 // ===== MAESTRIA (300 inimigos) E FORMAS EVOLUÍDAS =====
-const MASTERY_N = 300;
+const MASTERY_N = 70;
 FB.beast = { shW: [20.5, 21.5], waist: 10.5, pec: [9, 6.8], abs: 1, arm: [7.6, 6.4], delt: 8.4, glove: 5.6, leg: [8.8, 6.6], legL: [14, 15], head: [7.2, 7.4], tri: 1, neck: 6.2, hipW: 13.5, trap: 1 };
 const EVO = {}, EVO_SP = {}, EVO_ST = {}, EVO_TICK = {}, EVO_DRAW = {};
 function baseOf(cid) { return (CHARS[cid] && CHARS[cid].base) || cid; }

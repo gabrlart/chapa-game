@@ -57,10 +57,24 @@ STAGE_SEQ.push('4-1', '4-2', '4-3', '5-1', '5-2', '5-3');
 const NEW_SKINS = { Dourado: '4-1', 'Samurai Vermelho': '4-2', Quadrado: '4-3', Uniforme: '5-1' };
 const SAMURAI = M('#ff8a7a', '#d0202a', '#8a1018', '#46060a');
 function hatKabuto(px, hv, hr) { const c = hv([1, -9]); px.order++; px.ell('kab', c[0], c[1], 10.5, 7.5, SAMURAI, { rot: hr }); px.cap('kabb', hv([-10, -4]), hv([12, -4]), 1.4, SAMURAI); for (const sx of [-1, 1]) px.cap('horn' + sx, hv([1 + sx * 3, -14]), hv([1 + sx * 9, -22]), 1, MAT.goldS); }
+function cubeHat(L) { const F = L.face || {}, H = L.hair || {}, sk = L.skin || MAT.skinM, hm = H.m || MAT.hairBk, hasHat = !!(L.hat || L.hatF); const hx = c => typeof c === 'number' ? c : 0x1a120c; const FLC = {}; const FL = c => FLC[c] || (FLC[c] = (h => M(h, h, h, h))('#' + (c >>> 0).toString(16).padStart(6, '0')));
+  return function (px, hv, hr) { const q = (x, y) => hv([x, y]); let n = 0; const R = (x0, y0, x1, y1, m) => { px.order++; px.poly('cq' + (n++), [q(x0, y0), q(x1, y0), q(x1, y1), q(x0, y1)], m); };
+    R(-11, -16, 12, 9, sk);
+    if (H.t !== 'bald') { R(-11, -16, 12, H.t === 'buzz' ? -12 : -10, hm); R(-11, -16, -5, 3, hm); if (H.t === 'long') { R(-13, -14, -7, 17, hm); } }
+    if (hasHat) { R(-12, -20, 13, -14, FL(0x34343c)); R(6, -16, 17, -13, FL(0x22222a)); }
+    const eyeC = F.glowCol || (F.eyes === 'glow' ? 0xff3a2a : 0x2a1a6a);
+    for (const x of [0, 7]) { R(x, -8, x + 4, -4, FL(0xffffff)); R(x + 2, -8, x + 4, -4, FL(eyeC)); }
+    if (F.angryBrow || F.brow) for (const x of [0, 7]) R(x, -10.5, x + 4, -9, FL(F.brow ? hx(F.brow) : 0x1a120c));
+    if (F.glasses) { const gc = F.glasses === 1 ? 0x1a1a1a : F.glasses; R(-1, -9, 12, -8, FL(gc)); for (const x of [-1, 4, 6, 11]) R(x, -9, x + 1, -3.5, FL(gc)); R(-1, -4.5, 12, -3.5, FL(gc)); }
+    if (F.beard) R(-3, -2, 12, 9, FL(typeof F.beard === 'number' ? F.beard : 0xe8e4dc));
+    const st = F.bigStache || F.stache; if (st) { R(1, -2.5, 11, -0.5, FL(hx(st))); if (F.bigStache) { R(-1, -1.5, 1, 2.5, FL(hx(st))); R(11, -1.5, 13, 2.5, FL(hx(st))); } }
+    if (F.stubble && !F.beard) R(-1, 3, 12, 8, FL(0x7a5a44));
+    if (!F.beard) { R(3, 1, 9, 2.5, FL(0x5a2a1a)); if (F.mouth === 'smile') { R(1.5, -0.2, 3, 1.5, FL(0x5a2a1a)); R(9, -0.2, 10.5, 1.5, FL(0x5a2a1a)); } if (F.mouth === 'open') R(4, 2, 8, 4.5, FL(0x2a0a0a)); if (F.goldTooth) R(6, 1, 7.5, 2.5, FL(0xffd040)); }
+  }; }
 function hatCube(px, hv, hr) { const q = (x, y) => hv([x, y]); px.order++; px.poly('cube', [q(-11, -16), q(12, -16), q(12, 9), q(-11, 9)], MAT.skinM); px.poly('cubeh', [q(-11, -16), q(12, -16), q(12, -10), q(-11, -10)], MAT.hairBk); for (const x of [3, 7]) { px.put(...q(x, -5), 0xffffff, 'e', 0); px.put(...q(x + 1, -5), 0x2a1a6a, 'e', 0); } for (let i = 0; i < 5; i++) px.put(...q(2 + i, 2), 0x6a3a2a, 'm', 0); }
 const SKIN_NEW = { Dourado: L => Object.assign({}, L, { goldGun: 1, gloves: MAT.goldS, necklace: 1 }),
   'Samurai Vermelho': L => Object.assign({}, L, { top: { t: 'gi', m: SAMURAI, sleeve: 'long' }, bot: { t: 'pants', m: M('#4a4a52', '#26262c', '#141418'), belt: MAT.goldS }, shoes: { t: 'boot', m: MAT.black }, hat: hatKabuto, hatF: null, hood: null, cape: null }),
-  Quadrado: L => Object.assign({}, L, { hat: hatCube, hatF: null, hood: null, hair: { t: 'bald', m: MAT.hairBk }, top: { t: 'tee', m: M('#8ad0ff', '#2a8ad0', '#145a8a', '#082e48'), sleeve: 'short' }, bot: { t: 'pants', m: M('#8a7ad8', '#4a3aa8', '#2a1e70', '#140e3a') }, cape: null }),
+  Quadrado: L => Object.assign({}, L, { hat: cubeHat(L), hatF: null, hood: null, hair: { t: 'bald', m: MAT.hairBk }, cape: null, face: Object.assign({}, L.face || {}, { cube: 1 }) }),
   Uniforme: L => Object.assign({}, L, { top: { t: 'tee', m: UNI, sleeve: 'short', logo: 0x1aa83a }, extraTorso: uniBits, bot: { t: 'shorts', m: SHORT_G }, shoes: { t: 'sneaker', m: MAT.white }, cape: null, hood: null, hat: null, hatF: null }) };
 for (const cid of CHAR_ORDER) { const D = CHARS[cid]; if (!D || D.sheetChar || D.newSkins) continue; D.newSkins = 1; const base = D.skins[0][1]; for (const n in SKIN_NEW) D.skins.push([n, SKIN_NEW[n](base)]); }
 { const _so = skinOwned, _sl = skinLockText, _spr = skinPrice; skinOwned = function (cid, i) { const n = (CHARS[cid].skins[i] || [''])[0]; if (NEW_SKINS[n]) return !!SAVE.cleared[NEW_SKINS[n]]; if (CHARS[cid].sheetChar) return true; return _so(cid, i); };
