@@ -2,7 +2,7 @@
 // Modelo "lockstep": todos rodam a MESMA simulação; o host junta os botões de todo mundo a cada
 // tick (60/s) e manda o pacote pra todos. Ninguém transmite vídeo. Conexão P2P via PeerJS.
 // ?nettest=1 usa um transporte falso (BroadcastChannel) só para testar entre abas do mesmo navegador.
-const MAXP = 6, NET_BUILD='2026-12-12e';
+const MAXP = 6, NET_BUILD='2026-12-12f';
 const NET = { role: null, peer: null, room: 0, conns: [], peers: [], myPi: 0, hostNick: '', status: '', rooms: [], scanning: false, ok: true, test: /nettest=1/.test(location.search),
   sess: false, sid: 0, tick: 0, buf: [], acc: 0, vdevs: [], cur: null, corr: {}, pending: false, leaveT: 0, desync: 0, ping: 0 };
 const NET_PREFIX = 'chapagame-ls-v2-sala-', NET_MAX_ROOMS = 12, NET_BTNS = ['u', 'd', 'l', 'r', 'a', 'b', 's', 't', 'ro'], NET_PRESS = ['pa', 'pb', 'ps', 'pt', 'pro', 'pu', 'pd', 'pl', 'pr', 'pst', 'pback'];
@@ -50,7 +50,7 @@ function netSearch() { netClose(); NET.role = 'search'; NET.rooms = []; NET.scan
   p.on('open', () => { let left = NET_MAX_ROOMS; for (let n = 1; n <= NET_MAX_ROOMS; n++) { const c = p.connect(NET_PREFIX + n, { reliable: true }); let done = false; const fin = () => { if (done) return; done = true; if (--left <= 0) { NET.scanning = false; NET.status = NET.rooms.length ? 'Escolha um mundo' : 'Nenhum mundo aberto agora.'; } };
       c.on('open', () => c.send({ t: 'probe' })); c.on('data', m => { if (m && m.t === 'info') { NET.rooms = NET.rooms.filter(r => r.room !== m.room).concat([m]).sort((a, b) => a.room - b.room); } fin(); }); c.on('error', fin); setTimeout(fin, 4500); } }); }
 function netJoin(room) { const p = NET.peer; if (!p) return; NET.role = 'client'; NET.status = 'Entrando na sala ' + room + '...'; const c = p.connect(NET_PREFIX + room, { reliable: true }); NET.conn = c; NET.room = room;
-  c.on('open', () => c.send({ t: 'join', nick: ACC.nick }));
+  c.on('open', () => c.send({ t: 'join', nick: ACC.nick, own: typeof ownSummary === 'function' ? ownSummary() : null }));
   c.on('data', m => { if (!m) return;
     if (m.t === 'b') { if (m.s === NET.sid) NET.buf.push(m); return; }
     if (m.t === 'c') { if (m.s === NET.sid) NET.corr[m.k] = m; return; }

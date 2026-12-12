@@ -38,8 +38,8 @@ drawHUD = function () { const st = S;
   st.players.forEach(p => { if (p.cid === 'delicia' && p.st === 'barrage' && !p.down) { const sx = p.x - S.camX, yy = sy(p.y) - 96; const k = Math.min(1, (p.bar || 0) / 6); barFancy(sx - 20, yy, 40, 5, k, '#ff5ac8', '#b05aff'); T(k >= 1 ? 'RÁPIDO MÁXIMO!' : 'CARREGANDO', sx, yy - 11, k >= 1 ? '#ffd23a' : '#ff9ae0', 8, 'center'); } });
   st.players.forEach((p, i) => { if (p.held && !CMP) { const x = 4 + i * 119; woodPanel(x, 45, 116, 12, 0); T((Math.floor(S.t * 3) % 2 ? 'K: USAR ' : '') + ITEM_DEF[p.held].n, x + 4, 47, ITEM_DEF[p.held].col, 8); if (!p.down && !p.shopUI) { const sx = p.x - S.camX, yy = sy(p.y) - 100 * (CHARS[p.cid].size || 1); if (Math.floor(S.t * 3) % 2) { G.fillStyle = 'rgba(0,0,0,0.6)'; G.fillRect(sx - 22, yy - 2, 44, 11); T('APERTE K', sx - 19, yy, ITEM_DEF[p.held].col, 8); } } } if (p.chain > 0 && !CMP) T('CORRENTES ' + Math.ceil(p.chain), 4 + i * 119, 59, '#ffd040'); });
   if (st.chainEvt) drawChainsEvt(st);
-  if (st.players.length < 4) { woodPanel(GW - 74, 3, 70, st.players.length === 1 ? 26 : 16); T('$ ' + (st.coins + SAVE.coins), GW - 68, 7, '#ffd23a'); if (st.players.length === 1) T('♥ x' + st.lives, GW - 68, 17, '#ff7a8a'); }
-  else T('$ ' + (st.coins + SAVE.coins), GW - 6, 48, '#ffd23a', 8, 'right');
+  if (st.players.length < 4) { woodPanel(GW - 74, 3, 70, st.players.length === 1 ? 26 : 16); T('$ ' + hudMoney(), GW - 68, 7, '#ffd23a'); if (st.players.length === 1) T('♥ x' + st.lives, GW - 68, 17, '#ff7a8a'); }
+  else T('$ ' + hudMoney(), GW - 6, 48, '#ffd23a', 8, 'right');
   if (st.perks && st.perks.length) st.perks.forEach((k, i) => { const P = PERKS[k]; PFX.frame(G, P.ic, GW - 12 - i * 14, GH - 32, st.t, 0.22); });
   T('P: PAUSA', GW - 6, GH - 10, 'rgba(255,255,255,0.35)', 8, 'right');
   const bss = st.enemies.filter(e => (e.boss || e.mini) && e.hp > 0 && !e.npc); bss.forEach((bs, i) => { const yy = GH - 22 - (bss.length - 1 - i) * 18; woodPanel(86, yy, 308, 17); lamp(92, yy + 2, st.t, 9 + i); lamp(388, yy + 2, st.t, 13 + i); const nm = (bs.boss ? bossName(bs.kind) : ENEMIES[bs.kind].name).slice(0, 17); T(nm, 100, yy + 5, bs.boss ? '#ffb0a0' : '#ffd0a0');

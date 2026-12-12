@@ -38,7 +38,7 @@ SCREENS.select = { init(id) { SA.id = id; SA.pl = []; SA.cd = 0.3; SA.bub = []; 
     for (const p of SA.pl) hubUpdP(p, dt);
     SA.bubT -= dt; if (SA.bubT <= 0) { SA.bubT = rnd(0.8, 1.8); const n = HUB_NPC[Math.floor(Math.random() * HUB_NPC.length)]; if (!charLocked(n.cid) && !SA.pl.some(q => q.cid === n.cid)) SA.bub.push({ n, s: HUBQ[Math.floor(Math.random() * HUBQ.length)], t: 0 }); } for (const b of SA.bub) b.t += dt; SA.bub = SA.bub.filter(b => b.t < 1.8);
     const ready = SA.pl.length && SA.pl.every(p => p.cid && !p.panel);
-    if (ready && SA.pl.some(p => inp(p.dev).pst)) { AUD.file('impact', 0.5); LAST_PLAYERS = SA.pl.map(p => ({ dev: p.dev, cid: p.cid, skin: p.skin })); startStage(SA.id, SA.pl.map(p => ({ dev: p.dev, cid: p.cid, skin: p.skin }))); return; }
+    if (ready && SA.pl.every(p => p.ready)) { AUD.file('impact', 0.5); LAST_PLAYERS = SA.pl.map(p => ({ dev: p.dev, cid: p.cid, skin: p.skin })); startStage(SA.id, SA.pl.map(p => ({ dev: p.dev, cid: p.cid, skin: p.skin }))); return; }
     if (!SA.pl.some(p => p.panel) && anyP('pback') && !SA.pl.length) goScreen('map'); },
   draw() { const t = SA.t; G.drawImage(SALOON, 0, 0); hubLamps(t); const taken = new Set(SA.pl.filter(p => p.cid).map(p => p.cid));
     const ents = HUB_NPC.filter(n => !taken.has(n.cid)).map(n => ({ y: n.y, f: () => hubDrawNpc(n, t) })).concat(SA.pl.map(p => ({ y: p.y, f: () => hubDrawPl(p, t) })));
