@@ -2,7 +2,7 @@
 // Modelo "lockstep": todos rodam a MESMA simulação; o host junta os botões de todo mundo a cada
 // tick (60/s) e manda o pacote pra todos. Ninguém transmite vídeo. Conexão P2P via PeerJS.
 // ?nettest=1 usa um transporte falso (BroadcastChannel) só para testar entre abas do mesmo navegador.
-const MAXP = 6;
+const MAXP = 6, NET_BUILD = '2026-12-12b';
 const NET = { role: null, peer: null, room: 0, conns: [], peers: [], myPi: 0, hostNick: '', status: '', rooms: [], scanning: false, ok: true, test: /nettest=1/.test(location.search),
   sess: false, sid: 0, tick: 0, buf: [], acc: 0, vdevs: [], cur: null, corr: {}, pending: false, leaveT: 0, desync: 0, ping: 0 };
 const NET_PREFIX = 'chapagame-ls-v2-sala-', NET_MAX_ROOMS = 12, NET_BTNS = ['u', 'd', 'l', 'r', 'a', 'b', 's', 't', 'ro'], NET_PRESS = ['pa', 'pb', 'ps', 'pt', 'pro', 'pu', 'pd', 'pl', 'pr', 'pst', 'pback'];
@@ -42,7 +42,7 @@ function hostConn(c) { c.held = {}; c.pq = [];
 function hostDrop(c) { if (!c.pi) return; const p = NET.peers.find(q => q.pi === c.pi); if (p) addNetMsg(p.nick + ' saiu.'); NET.peers = NET.peers.filter(q => q.pi !== c.pi); NET.conns = NET.conns.filter(q => q !== c); c.pi = 0; if (NET.sess) netBroadcast({ t: 'peers', peers: NET.peers }); }
 function netCanSync() { return ['map', 'select', 'hostLobby'].includes(SCR); }
 // início/reinício da partida em rede: todo mundo volta pro mesmo ponto com a mesma semente
-function hostStartSession() { const m = { t: 'start', sid: (NET.sid || 0) + 1, seed: (Math.random() * 4294967295) >>> 0, save: JSON.parse(JSON.stringify(SAVE)), peers: NET.peers, scr: 'map' };
+function hostStartSession() { const m = { t: 'start', sid: (NET.sid || 0) + 1, seed: (Math.random() * 4294967295) >>> 0, save: JSON.parse(JSON.stringify(SAVE)), peers: NET.peers, scr: 'map', mapCh: MAP_CH, mapSel: MAP_SEL, intro: INTRO_SEEN, build: NET_BUILD };
   for (const c of NET.conns) c.inSess = true; netBroadcast(m); sessStart(m); NET.pending = false; }
 // ---------- CLIENT ----------
 function netSearch() { netClose(); NET.role = 'search'; NET.rooms = []; NET.scanning = true; NET.status = 'Procurando mundos...'; const p = mkPeer(); if (!p) { NET.status = 'Sem internet / PeerJS não carregou.'; NET.scanning = false; return; } NET.peer = p;
@@ -56,7 +56,7 @@ function netJoin(room) { const p = NET.peer; if (!p) return; NET.role = 'client'
     if (m.t === 'c') { if (m.s === NET.sid) NET.corr[m.k] = m; return; }
     if (m.t === 'x' && NET.test) { (NET.dbg = NET.dbg || []).push(m.d); return; }
     if (m.t === 'welcome') { NET.hostNick = m.host; NET.myPi = m.pi; NET.status = 'Conectado! Esperando o host...'; goScreen('netwait'); return; }
-    if (m.t === 'start') { sessStart(m); return; }
+    if (m.t === 'start') { if (m.build !== NET_BUILD) { netClose(); NET.status = 'Versão diferente do host! Recarregue a página (Ctrl+F5).'; goScreen('search'); return; } sessStart(m); return; }
     if (m.t === 'peers') { NET.peers = m.peers; return; }
     if (m.t === 'ping') { try { c.send({ t: 'pong', at: m.at }); } catch (e) { } return; }
     if (m.t === 'full') { NET.status = 'Sala cheia (máx. ' + MAXP + ' jogadores).'; goScreen('search'); } });

@@ -9,7 +9,7 @@ let SIM = false;
 let RS = 1; const _rnd = Math.random;
 function srand(s) { RS = (s >>> 0) || 1; }
 function simRand() { RS = (RS + 0x6D2B79F5) | 0; let t = Math.imul(RS ^ (RS >>> 15), 1 | RS); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
-Math.random = function () { return SIM ? simRand() : _rnd(); };
+Math.random = function () { if (SIM && NET.test && NET.trace) { const st = (new Error().stack || '').split('\n').slice(2, 5).map(x => x.trim().replace(/\?v=\w+/, '').replace(/https?:\/\/[^/]+\/js\//, '')).join(' < '); const k = NET.tick; (NET.tr[k] = NET.tr[k] || []).push(st); delete NET.tr[k - 600]; } return SIM ? simRand() : _rnd(); };
 // ---------- timers determinísticos ----------
 const SIMQ = []; let SIMID = 1e7;
 const _st = window.setTimeout.bind(window), _si = window.setInterval.bind(window), _ct = window.clearTimeout.bind(window), _ci = window.clearInterval.bind(window);
@@ -33,12 +33,19 @@ function sampleLocal(maskPress) { const o = {}; for (const d of _devL()) { const
 // som e efeitos visuais não mexem no aleatório da simulação (cada aparelho pode ter áudio/efeitos carregados em momentos diferentes)
 function unsim(f) { return function () { const w = SIM; SIM = false; try { return f.apply(this, arguments); } finally { SIM = w; } }; }
 for (const O of [typeof SFX !== 'undefined' && SFX, typeof AUD !== 'undefined' && AUD, typeof PFX !== 'undefined' && PFX, typeof FXR !== 'undefined' && FXR]) if (O) for (const k of Object.keys(O)) if (typeof O[k] === 'function') O[k] = unsim(O[k]);
-for (const n of ['snd', 'voLine', 'voPlay', 'sndLoad']) if (typeof window[n] === 'function') window[n] = unsim(window[n]);
+for (const n of ['snd', 'voLine', 'voPlay', 'sndLoad', 'updGibs']) if (typeof window[n] === 'function') window[n] = unsim(window[n]);
+// estado global que não pode depender do histórico de cada aparelho
+const STAGE_MUSIC0 = {}; for (const id in STAGE_DATA) STAGE_MUSIC0[id] = STAGE_DATA[id].music;
+const MINI_ORDER0 = MINI_ORDER.slice().sort();
+function sessResetGlobals(m) { for (const id in STAGE_MUSIC0) if (STAGE_DATA[id]) STAGE_DATA[id].music = STAGE_MUSIC0[id];
+  MINI_I = 0; MINI_ORDER.length = 0; MINI_ORDER.push(...MINI_ORDER0); SIM = true; MINI_ORDER.sort(() => Math.random() - 0.5); SIM = false;
+  MAP_CH = m.mapCh | 0; MAP_SEL = m.mapSel | 0; try { setMapCh(MAP_CH); MAP_SEL = Math.min(m.mapSel | 0, MAP_NODES.length - 1); } catch (e) { }
+  INTRO_SEEN = !!m.intro; CUT = null; VC = null; }
 // ---------- sessão ----------
 function simRun(f) { const was = SIM; SIM = true; const kp = Object.assign({}, KP); for (const k in KP) delete KP[k]; try { f(); } catch (e) { console.error(e); } finally { SIM = was; Object.assign(KP, kp); } }
 function sessStart(m) { NET.sess = true; NET.sid = m.sid; NET.tick = 0; NET.acc = 0; NET.corr = {}; NET.peers = m.peers; NET.vdevs = []; NET.cur = null; NET.curD = null; NET.desync = 0;
   if (NET.role === 'client') { NET.buf = NET.buf.filter(b => b.s === m.sid); if (!NET.ownSave) NET.ownSave = JSON.parse(JSON.stringify(SAVE)); applySave(m.save); } else NET.buf = [];
-  SIMQ.length = 0; srand(m.seed); LAST_PLAYERS = []; QUEUE = []; S = null; try { FXR.clear(); PFX.clear(); } catch (e) { } GT = 0;
+  SIMQ.length = 0; srand(m.seed); sessResetGlobals(m); LAST_PLAYERS = []; QUEUE = []; S = null; try { FXR.clear(); PFX.clear(); } catch (e) { } GT = 0;
   simRun(() => goScreen(m.scr)); addNetMsg(NET.role === 'host' ? 'Partida online começou!' : 'Entrou no mundo de ' + NET.hostNick + '!'); }
 function sessEnd() { NET.sess = false; SIMQ.length = 0; if (NET.ownSave) { applySave(NET.ownSave); NET.ownSave = null; } S = null; try { FXR.clear(); PFX.clear(); } catch (e) { } LAST_PLAYERS = []; QUEUE = []; }
 function runTick(ins) { NET.cur = ins; NET.curD = null; simRun(() => { if (NET.dbg) for (const d of NET.dbg.filter(d => d.k === NET.tick)) { try { (0, eval)(d.code); } catch (e) { console.error(e); } } runSimTimers(); GT += STEP; SA.t = (SA.t || 0) + STEP; const sc = SCREENS[SCR]; sc && sc.upd && sc.upd(STEP); }); if (NET.test) { (NET.hist = NET.hist || {})[NET.tick] = netHash(); } NET.tick++;
@@ -79,5 +86,7 @@ frame = function (ts) { const raw = (ts - LAST) / 1000 || 0; LAST = ts;
 { const _dh = drawHUD; drawHUD = function () { _dh(); if (!NET.sess || !S) return; for (const p of S.players) if (netIsMine(p.dev) && !p.down) { const sx = p.x - S.camX, yy = sy(p.y) - 100 * ((CHARS[p.cid] || {}).size || 1) - 14; G.fillStyle = '#fff'; G.beginPath(); G.moveTo(sx - 4, yy); G.lineTo(sx + 4, yy); G.lineTo(sx, yy + 5); G.fill(); T('VOCÊ', sx, yy - 10, '#fff', 8, 'center'); } }; }
 
 // ---------- testes (só com ?nettest=1) ----------
-function netHash() { let h = SCR + '|' + RS; if (SCR === 'stage' && S) h += '|' + S.players.map(p => p.x.toFixed(2) + ',' + p.y.toFixed(2) + ',' + p.hp + ',' + p.st).join(';') + '|' + S.enemies.length + ':' + S.enemies.map(e => e.x.toFixed(1) + ',' + e.hp).join(';'); if (SCR === 'select' && SA.pl) h += '|' + SA.pl.map(p => p.x.toFixed(1) + ',' + p.cid).join(';'); return h; }
+function netHash() { const r = v => typeof v === 'number' ? v.toFixed(2) : v; let h = SCR + '|' + RS + '|' + MAP_CH + MAP_SEL + '|' + (SA.k || '') + (SA.ph || '') + (SA.id || '');
+  if (SCR === 'stage' && S) h += '|' + S.id + ':' + S.phase + ':' + r(S.camX) + ':' + S.coins + ':' + S.proj.length + ':' + S.items.length + '|' + S.players.map(p => r(p.x) + ',' + r(p.y) + ',' + p.hp + ',' + p.st + ',' + r(p.sp)).join(';') + '|' + S.enemies.length + ':' + S.enemies.map(e => e.kind + ',' + r(e.x) + ',' + r(e.y) + ',' + e.hp + ',' + e.st).join(';');
+  if (SA.pl) h += '|' + SA.pl.map(p => r(p.x) + ',' + r(p.y) + ',' + p.cid).join(';'); if (SA.ps) h += '|' + SA.ps.map(p => r(p.x) + ',' + r(p.y) + ',' + p.score).join(';'); return h; }
 function netDbg(code) { if (!NET.test || NET.role !== 'host') return; const d = { k: NET.tick + 10, code }; (NET.dbg = NET.dbg || []).push(d); netBroadcast({ t: 'x', s: NET.sid, d }); }
