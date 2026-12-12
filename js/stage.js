@@ -2,7 +2,7 @@ const RANGED_KINDS = ['arqueiro', 'carabina'], HEAVY_KINDS = ['elefante', 'lobis
 // ===== STAGE GAMEPLAY =====
 let S = null;
 const LANE0 = FLOOR_Y + 12, LANE1 = GH - 6; // feet y range on screen
-const PCOL = ['#ffd23a', '#5ab8ff', '#ff5a7a', '#6aff8a'];
+const PCOL = ['#ffd23a', '#5ab8ff', '#ff5a7a', '#6aff8a', '#c87aff', '#ff9a3a'];
 function look(p) { const D = CHARS[p.cid]; if (p.form === 'blue') return MICANCA_BLUE; if (p.form === 'gold') return MICANCA_GOLD; return D.skins[p.skin][1]; }
 function lookKey(p) { return p.cid + (p.form || '') + p.skin; }
 function startStage(id, players) {

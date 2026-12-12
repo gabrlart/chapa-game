@@ -27,7 +27,7 @@ function woodPanel(x, y, w, h, nails = 1) { G.save(); G.fillStyle = 'rgba(0,0,0,
 function barFancy(x, y, w, h, k, c1, c2, back = '#1a0806') { G.fillStyle = '#0a0402'; G.fillRect(x - 1, y - 1, w + 2, h + 2); G.fillStyle = back; G.fillRect(x, y, w, h); const g = G.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, c1); g.addColorStop(1, c2); G.fillStyle = g; G.fillRect(x, y, w * clamp(k), h); G.fillStyle = 'rgba(255,255,255,0.28)'; G.fillRect(x, y, w * clamp(k), 1); G.fillStyle = 'rgba(0,0,0,0.35)'; for (let i = 1; i < 10; i++) G.fillRect(x + w * i / 10, y, 1, h); }
 function lamp(x, y, t, seed) { const fl = 0.75 + 0.25 * Math.sin(t * 13 + seed) * Math.sin(t * 7.3 + seed * 2) + (hsh(Math.floor(t * 9) + seed) > 0.93 ? -0.5 : 0); glow(x, y + 3, 22, [255, 190, 90], 0.35 * fl); G.fillStyle = '#2a1a0a'; G.fillRect(x - 3, y - 4, 6, 2); G.fillStyle = `rgba(255,${190 + 40 * fl | 0},90,${0.6 + 0.4 * fl})`; G.fillRect(x - 2, y - 2, 4, 5); G.fillStyle = '#fff6c0'; G.fillRect(x - 1, y, 2, 2); }
 drawHUD = function () { const st = S;
-  st.players.forEach((p, i) => { const W = 116, x = 4 + i * 119, y = 3, D = CHARS[p.cid]; woodPanel(x, y, W, 40); lamp(x + W - 12, y + 3, st.t, i * 3.1);
+  const CMP = st.players.length > 4; if (CMP) drawHUDCompact(st); else st.players.forEach((p, i) => { const W = 116, x = 4 + i * 119, y = 3, D = CHARS[p.cid]; woodPanel(x, y, W, 40); lamp(x + W - 12, y + 3, st.t, i * 3.1);
     G.fillStyle = '#c8a040'; G.fillRect(x + 4, y + 5, 28, 28); G.fillStyle = '#2a1a3a'; G.fillRect(x + 5, y + 6, 26, 26); G.drawImage(charIcon(p.cid, p.skin, 26, p.form), x + 5, y + 6); G.fillStyle = PCOL[i]; G.fillRect(x + 4, y + 33, 28, 4); T('P' + (i + 1), x + 18, y + 33, '#000', 8, 'center');
     const hk = p.hp / p.maxhp; barFancy(x + 36, y + 6, 66, 7, hk, hk > 0.3 ? '#8aff7a' : '#ff8a7a', hk > 0.3 ? '#2aa83a' : '#c81a2a'); if (hk <= 0.3 && Math.floor(st.t * 4) % 2) { G.fillStyle = 'rgba(255,60,60,0.35)'; G.fillRect(x + 36, y + 6, 66, 7); }
     barFancy(x + 36, y + 16, 66, 4, p.sp / 100, p.sp >= 100 ? `hsl(${st.t * 400 % 360},90%,70%)` : '#d08aff', p.sp >= 100 ? `hsl(${st.t * 400 % 360 + 40},90%,45%)` : '#7a2ad8');
@@ -36,7 +36,7 @@ drawHUD = function () { const st = S;
     T(p.down ? 'CAÍDO' : p.sp >= 100 ? 'ESPECIAL!' : D.name.slice(0, 12), x + 36, y + 30, p.down ? '#ff5a5a' : p.sp >= 100 ? '#fff' : '#ffe8c0', 8); });
   st.players.forEach(p => drawGunHud(p));
   st.players.forEach(p => { if (p.cid === 'delicia' && p.st === 'barrage' && !p.down) { const sx = p.x - S.camX, yy = sy(p.y) - 96; const k = Math.min(1, (p.bar || 0) / 6); barFancy(sx - 20, yy, 40, 5, k, '#ff5ac8', '#b05aff'); T(k >= 1 ? 'RÁPIDO MÁXIMO!' : 'CARREGANDO', sx, yy - 11, k >= 1 ? '#ffd23a' : '#ff9ae0', 8, 'center'); } });
-  st.players.forEach((p, i) => { if (p.held) { const x = 4 + i * 119; woodPanel(x, 45, 116, 12, 0); T((Math.floor(S.t * 3) % 2 ? 'K: USAR ' : '') + ITEM_DEF[p.held].n, x + 4, 47, ITEM_DEF[p.held].col, 8); if (!p.down && !p.shopUI) { const sx = p.x - S.camX, yy = sy(p.y) - 100 * (CHARS[p.cid].size || 1); if (Math.floor(S.t * 3) % 2) { G.fillStyle = 'rgba(0,0,0,0.6)'; G.fillRect(sx - 22, yy - 2, 44, 11); T('APERTE K', sx - 19, yy, ITEM_DEF[p.held].col, 8); } } } if (p.chain > 0) T('CORRENTES ' + Math.ceil(p.chain), 4 + i * 119, 59, '#ffd040'); });
+  st.players.forEach((p, i) => { if (p.held && !CMP) { const x = 4 + i * 119; woodPanel(x, 45, 116, 12, 0); T((Math.floor(S.t * 3) % 2 ? 'K: USAR ' : '') + ITEM_DEF[p.held].n, x + 4, 47, ITEM_DEF[p.held].col, 8); if (!p.down && !p.shopUI) { const sx = p.x - S.camX, yy = sy(p.y) - 100 * (CHARS[p.cid].size || 1); if (Math.floor(S.t * 3) % 2) { G.fillStyle = 'rgba(0,0,0,0.6)'; G.fillRect(sx - 22, yy - 2, 44, 11); T('APERTE K', sx - 19, yy, ITEM_DEF[p.held].col, 8); } } } if (p.chain > 0 && !CMP) T('CORRENTES ' + Math.ceil(p.chain), 4 + i * 119, 59, '#ffd040'); });
   if (st.chainEvt) drawChainsEvt(st);
   if (st.players.length < 4) { woodPanel(GW - 74, 3, 70, st.players.length === 1 ? 26 : 16); T('$ ' + (st.coins + SAVE.coins), GW - 68, 7, '#ffd23a'); if (st.players.length === 1) T('♥ x' + st.lives, GW - 68, 17, '#ff7a8a'); }
   else T('$ ' + (st.coins + SAVE.coins), GW - 6, 48, '#ffd23a', 8, 'right');
@@ -46,3 +46,16 @@ drawHUD = function () { const st = S;
     if (bs.mount && bs.mount.hp > 0) { barFancy(200, yy + 5, 182, 8, bs.mount.hp / (bs.mount.max || bs.mount.hp), '#e8a05a', '#8a5a2a'); T('CAVALO', 204, yy + 5, '#3a1a08', 8); } else barFancy(200, yy + 5, 182, 8, bs.hp / bs.max, bs.boss ? '#ff6a7a' : '#ffb06a', bs.boss ? '#a8102a' : '#c8501a'); });
   drawShopsP(); if (!st.cine) drawSplash(); };
 { const _dc = drawCine; drawCine = function () { _dc(); drawSplash(); }; }
+
+// HUD compacto (5 ou 6 jogadores): vidas agrupadas numa coluna do lado esquerdo
+function drawHUDCompact(st) { const n = st.players.length, H = 23, W = 124, x = 2;
+  st.players.forEach((p, i) => { const y = 3 + i * (H + 1), D = CHARS[p.cid], mine = typeof netIsMine === 'function' && netIsMine(p.dev);
+    woodPanel(x, y, W, H, 0); G.fillStyle = PCOL[i]; G.fillRect(x + 2, y + 2, 3, H - 4);
+    G.fillStyle = '#2a1a3a'; G.fillRect(x + 7, y + 3, 17, 17); G.drawImage(charIcon(p.cid, p.skin, 26, p.form), x + 7, y + 3, 17, 17);
+    const hk = p.down ? 0 : p.hp / p.maxhp; barFancy(x + 27, y + 4, 54, 5, hk, hk > 0.3 ? '#8aff7a' : '#ff8a7a', hk > 0.3 ? '#2aa83a' : '#c81a2a');
+    barFancy(x + 27, y + 11, 54, 3, p.sp / 100, p.sp >= 100 ? `hsl(${st.t * 400 % 360},90%,70%)` : '#d08aff', '#7a2ad8');
+    const cm = p.chain > 0 ? 1 : (p.chainM || 0); G.fillStyle = '#3a2a1a'; G.fillRect(x + 27, y + 16, 54, 2); G.fillStyle = cm >= 1 ? (Math.floor(st.t * 6) % 2 ? '#fff6a0' : '#ffd040') : '#c89a30'; G.fillRect(x + 27, y + 16, 54 * Math.min(1, cm), 2);
+    const nm = (typeof netNick === 'function' && netNick(p.dev)) || (D.name || '');
+    T(p.down ? 'X' : p.held ? 'K' : p.sp >= 100 ? '!' : '', x + 86, y + 4, p.down ? '#ff5a5a' : p.held ? ITEM_DEF[p.held].col : '#fff', 8);
+    T('P' + (i + 1), x + 98, y + 4, PCOL[i], 8); if (mine) { G.strokeStyle = '#fff'; G.lineWidth = 1; G.strokeRect(x + 0.5, y + 0.5, W - 1, H - 1); }
+    G.save(); G.globalAlpha = 0.85; T(nm.slice(0, 4), x + 86, y + 13, '#ffe8c0', 8); G.restore(); }); }

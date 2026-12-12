@@ -33,7 +33,7 @@ const HUBQ = ['Ô de casa!', 'Hahaha!', 'Tá maluco?', 'Saúde!', 'Bora!', '...'
 SCREENS.select = { init(id) { SA.id = id; SA.pl = []; SA.cd = 0.3; SA.bub = []; SA.bubT = 1; if (!SALOON) SALOON = buildSaloon(); AUD.play('menu');
     for (const q of LAST_PLAYERS) if (devices().includes(q.dev) && !charLocked(q.cid) && CHARS[q.cid] && (q.skin === undefined || skinOwned(q.cid, q.skin))) hubJoin(q.dev, q.cid, q.skin || 0); },
   upd(dt) { SA.cd -= dt; const devs = devices();
-    for (const d of devs) { const I = inp(d); if (!SA.pl.some(p => p.dev === d) && (I.pa || I.pst) && SA.cd <= 0 && SA.pl.length < 4) { hubJoin(d); SFX.ok(); } }
+    for (const d of devs) { const I = inp(d); if (!SA.pl.some(p => p.dev === d) && (I.pa || I.pst) && SA.cd <= 0 && SA.pl.length < MAXP) { hubJoin(d); SFX.ok(); } }
     SA.pl = SA.pl.filter(p => devs.includes(p.dev));
     for (const p of SA.pl) hubUpdP(p, dt);
     SA.bubT -= dt; if (SA.bubT <= 0) { SA.bubT = rnd(0.8, 1.8); const n = HUB_NPC[Math.floor(Math.random() * HUB_NPC.length)]; if (!charLocked(n.cid) && !SA.pl.some(q => q.cid === n.cid)) SA.bub.push({ n, s: HUBQ[Math.floor(Math.random() * HUBQ.length)], t: 0 }); } for (const b of SA.bub) b.t += dt; SA.bub = SA.bub.filter(b => b.t < 1.8);
@@ -65,8 +65,8 @@ function hubDrawNpc(n, t) { const lk = charLocked(n.cid); const talk = SA.bub.fi
   if (lk) { drawCharSil(n.cid, 0, 'idle', t + n.x, n.x, n.y, n.face, 0.5, 0.92, 0.9); T('?', n.x, n.y - 58, '#c8a060', 8, 'center'); } else drawChar(n.cid, 0, an, t + n.x * 0.01, n.x, n.y, n.face, 0.5); }
 function hubDrawPl(p, t) { const i = SA.pl.indexOf(p), col = PCOL[i]; G.fillStyle = 'rgba(0,0,0,0.35)'; G.beginPath(); G.ellipse(p.x, p.y, 12, 3, 0, 0, 7); G.fill(); G.strokeStyle = col; G.lineWidth = 1; G.beginPath(); G.ellipse(p.x, p.y, 13, 4, 0, 0, 7); G.stroke();
   if (p.cid) drawChar(p.cid, p.skin, p.walk ? 'walk' : 'relax', p.walk || t, p.x, p.y, p.face, 0.55); else { const b = Math.sin(t * 6) * 2; G.fillStyle = col; G.beginPath(); G.moveTo(p.x, p.y - 8 + b); G.lineTo(p.x - 7, p.y - 22 + b); G.lineTo(p.x + 7, p.y - 22 + b); G.fill(); }
-  const nm = (p.dev.startsWith('net') && NET.devs[p.dev] ? NET.devs[p.dev].nick : 'P' + (i + 1)).slice(0, 10); T(nm, p.x, p.y - (p.cid ? 66 : 34), col, 8, 'center'); }
-function hubPanel(p, i, t) { const P = p.panel, D = CHARS[P.cid], W = 232, H = 134, x = i % 2 ? GW - W - 4 : 4, y = i < 2 ? 14 : GH - H - 4, k = ease(Math.min(1, P.t * 4)), lk = charLocked(P.cid), own = skinOwned(P.cid, P.skin);
+  const nm = ((netNick(p.dev) || 'P' + (i + 1)).slice(0, 10)) + (netIsMine(p.dev) ? ' (você)' : ''); T(nm, p.x, p.y - (p.cid ? 66 : 34), col, 8, 'center'); }
+function hubPanel(p, i, t) { const P = p.panel, D = CHARS[P.cid], W = 232, H = 134, x = i >= 4 ? (GW - W) / 2 : i % 2 ? GW - W - 4 : 4, y = i >= 4 ? (i === 4 ? 14 : GH - H - 4) : i < 2 ? 14 : GH - H - 4, k = ease(Math.min(1, P.t * 4)), lk = charLocked(P.cid), own = skinOwned(P.cid, P.skin);
   G.save(); G.translate(x + (i % 2 ? 1 : -1) * (1 - k) * 60, y); G.globalAlpha = k; woodPanel(0, 0, W, H); G.fillStyle = 'rgba(8,4,2,0.6)'; G.fillRect(6, 6, 86, H - 12); glow(49, 70, 46, D.col, 0.35 + 0.1 * Math.sin(t * 5)); G.strokeStyle = PCOL[i]; G.lineWidth = 2; G.strokeRect(1, 1, W - 2, H - 2);
   for (let r = 0; r < 3; r++) { const a = t * 1.5 + r * 2.1; G.fillStyle = `rgba(${D.col},0.6)`; G.fillRect(49 + Math.cos(a) * 34, 66 + Math.sin(a) * 40, 2, 2); }
   const pan = 'relax'; if (lk || !own) drawCharSil(P.cid, P.skin, pan, t, 49, 116, 1, 0.92, lk ? 0.94 : 0.5); else drawChar(P.cid, P.skin, pan, t, 49, 116, 1, 0.92);
