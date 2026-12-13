@@ -15,8 +15,9 @@ const GUN_NERF = { jp: 0.68, abilaba: 0.72, chacal: 0.7, moscou: 0.85 };
 // --- forte do Abilaba e do Moscou gasta 2 balas
 { const _sh = strongHit; strongHit = function (p, s) { const b = baseOf(p.cid); if ((b === 'abilaba' || b === 'moscou') && gunOf(p)) { gunInit(p); if (p.ammo < 2) { p.reloadPending = 1; addFx({ k: 'num', x: p.x, y: p.y, z: 80, v: 'SEM BALA!', col: '#ff6a4a' }); SFX.step && SFX.step(); return; } p.ammo -= 2; if (p.ammo <= 0) p.reloadPending = 1; } return _sh(p, s); }; }
 // --- sons de meme (volume baixo) quando um inimigo morre
-const MEME_SFX = ['bruh', 'oof', 'vineboom', 'amongus', 'fortnite', 'mchurt', 'xperror', 'cavalo', 'errou', 'tome', 'pipe'];
+const MEME_SFX = ['bruh', 'oof', 'vineboom', 'amongus', 'fortnite', 'mchurt', 'xperror', 'cavalo', 'errou', 'tome', 'pipe', 'emotional', 'calma', 'uepa', 'irra', 'tacobell', 'airhorn', 'noooo', 'dundun', 'villager', 'susgirl', 'trade'];
 { const _ul = AUD.unlock.bind(AUD); AUD.unlock = function () { const first = !this.ctx; _ul(); if (first && this.ctx) for (const m of MEME_SFX) this.loadFile('meme_' + m); }; }
-let memeSfxLast = 0;
-function memeDeath(e) { const now = performance.now(); if (now - memeSfxLast < 280) return; memeSfxLast = now; const pick = () => { const m = e.boss ? (Math.random() < 0.5 ? 'vineboom' : 'pipe') : MEME_SFX[Math.floor(Math.random() * MEME_SFX.length)]; AUD.file('meme_' + m, e.boss ? 0.32 : 0.16, 0.95 + Math.random() * 0.1); }; typeof noSim === 'function' ? noSim(pick) : pick(); }
+let memeSfxLast = 0, memeGap = 0, memePrev = '';
+// toca só de vez em quando: depois de um meme, o próximo só pode vir entre 2 e 5 s depois. Boss sempre toca.
+function memeDeath(e) { const now = performance.now(); if (!e.boss && now - memeSfxLast < memeGap) return; const pick = () => { let m; do { m = MEME_SFX[Math.floor(Math.random() * MEME_SFX.length)]; } while (m === memePrev && MEME_SFX.length > 1); memePrev = m; memeSfxLast = now; memeGap = 2000 + Math.random() * 3000; AUD.file('meme_' + m, e.boss ? 0.3 : 0.16, 0.96 + Math.random() * 0.08); }; typeof noSim === 'function' ? noSim(pick) : pick(); }
 { const _de = dmgEnemy; dmgEnemy = function (e, dmg, dir, heavy, src, opt) { const alive = e && e.hp > 0; const r = _de(e, dmg, dir, heavy, src, opt); if (alive && e.hp <= 0 && !e.friendly) memeDeath(e); return r; }; }
