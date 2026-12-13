@@ -33,7 +33,7 @@ function sheetForm(id, base, meta, S2, anims) { const B = CHARS[base + '_evo'] |
       if (Math.random() < 0.7) addParts(p.x - p.face * 30, p.y, 50 + p.z, 3, [[60, 255, 140], [120, 40, 200]], { spd: 60, up: 20, life: 0.5, size: 2, glow: true });
       if (p.stT > 0.6) { p.st = 'idle'; p.z = 0; p.cid = 'badalo_evo'; PFX.spawn('shadow-explosion', p.x, p.y, { sc: 1.2, add: true }); boom(p.x, p.y, 80, 0, 0, 1.1, p); hitR(p, p.x, p.y, 90, 30, true, [60, 255, 140], 220); } return 'skip'; }
     p.cthT -= dt; if (I.ps || p.cthT <= 0) { eatKeys(p, ['ps']); p.st = 'cfly'; p.stT = 0; p.flyHit = []; AUD.file('impact', 0.5); addFx({ k: 'banner', txt: 'VOO ABISSAL!', col: '#5aff8c' }); return 'skip'; } };
-  { const _de = dmgEnemy; dmgEnemy = function (e, dmg, dir, heavy, src, opt) { if (src && src.cid === 'badalo_cthulhu') dmg *= 1.5; return _de(e, dmg, dir, heavy, src, opt); }; } }
+  { const _de = dmgEnemy; dmgEnemy = function (e, dmg, dir, heavy, src, opt) { if (src && src.cid === 'badalo_cthulhu') dmg *= 1.15; return _de(e, dmg, dir, heavy, src, opt); }; } }
 
 // ---------- CID: forma base = lobinho (feito em código), evolução = o lobisomem ----------
 if (CHARS.cid_evo) { CHARS.cid_evo.skins = [['Principal', { sheet: 'black' }], ['Vermelho', { sheet: 'red' }], ['Branco', { sheet: 'white' }]]; CHARS.cid_evo.title = 'O Lobisomem'; CHARS.cid_evo.size = 1.15; }
