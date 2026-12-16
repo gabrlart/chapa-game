@@ -12,7 +12,7 @@ function ldPush(D, L, key, sm = 1, list) { if (!D || !D.anims || D.sheet) return
 function ldBuild(st) { LD.jobs = []; LD.id = st.id; LD.sent = false; LD.t0 = performance.now();
   // descarrega o que não é desta fase (fica só o que é dos jogadores atuais)
   const keep = st.players.map(lookKey); for (const k in SPR) if (!keep.some(p => k.startsWith(p + '|'))) delete SPR[k];
-  for (const p of st.players) { const D = CHARS[p.cid]; if (!D) continue; ldPush(D, look(p), lookKey(p), 1, ANIM_PL); for (const t of TRANSFORMS[p.cid] || []) { const q = Object.assign({}, p, { cid: t, form: '' }); if (CHARS[t]) ldPush(CHARS[t], CHARS[t].skins[Math.min(p.skin, CHARS[t].skins.length - 1)][1], lookKey(q), 1, ANIM_PL); } }
+  for (const p of st.players) { const D = CHARS[p.cid]; if (!D) continue; ldPush(D, look(p), lookKey(p), p.form === 'gold' ? 1.6 / (D.size || 1) : 1, ANIM_PL); if (p.cid === 'micanca_evo') { const q = Object.assign({}, p, { redT: 1 }); ldPush(D, look(q), lookKey(q), 1.6 / (D.size || 1), ANIM_PL); } for (const t of TRANSFORMS[p.cid] || []) { const q = Object.assign({}, p, { cid: t, form: '' }); if (CHARS[t]) ldPush(CHARS[t], CHARS[t].skins[Math.min(p.skin, CHARS[t].skins.length - 1)][1], lookKey(q), 1, ANIM_PL); } }
   const kinds = new Set(st.SD.enemies || []); let boss = null;
   for (const w of st.SD.waves || []) { (w.e || []).forEach(k => kinds.add(k)); if (w.mini) [].concat(w.mini).forEach(k => kinds.add(k)); if (w.boss) boss = w.boss; }
   if (boss && typeof B45 !== 'undefined' && B45[boss] && B45[boss].summon) B45[boss].summon.forEach(k => kinds.add(k));

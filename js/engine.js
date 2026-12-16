@@ -83,10 +83,10 @@ function cropPix(px, W, H, ox, oy) { const a = px.c; let x0 = W, y0 = H, x1 = -1
   ctx.putImageData(id, 0, 0); c.ox = ox - x0 / RES; c.oy = oy - y0 / RES; c.nox = ox - x0; c.noy = oy - y0; return c; }
 function frameOf(D, look, an, t, key, sizeMul = 1) {
   const A = D.anims[an] || D.anims.idle; const n = Math.max(1, Math.round(A.dur * A.fps)); let i = Math.floor(t * A.fps); i = A.loop ? ((i % n) + n) % n : Math.min(n - 1, Math.max(0, i));
-  const k = key + '|' + an + '|' + i; let c = SPR[k]; if (c) return c;
+  const k = key + (sizeMul !== 1 ? '@' + sizeMul.toFixed(2) : '') + '|' + an + '|' + i; let c = SPR[k]; if (c) return c;
   const sc = (D.size || 1) * sizeMul, fr = D.front; const w = Math.ceil((fr ? 200 : 170) * sc), h = Math.ceil((fr ? 270 : 150) * sc), ox = Math.round((fr ? 100 : 70) * sc), oy = Math.round((fr ? 250 : 138) * sc);
   const [p, fx] = A.f(i / A.fps); const px = new Pix(w * RES, h * RES, ox * RES, oy * RES, sc * RES); px.blk = true; drawHuman(px, p, look, i / A.fps, fx); px.finish(look && look.ol);
-  c = cropPix(px, w * RES, h * RES, ox, oy); SPR[k] = c; return c;
+  c = document.createElement('canvas'); c.width = w * RES; c.height = h * RES; px.toCanvas(c); c.ox = ox; c.oy = oy; c.res = RES; SPR[k] = c; return c;
 }
 function animDone(D, an, t) { const A = D.anims[an]; return !A || (!A.loop && t >= A.dur); }
 // ---------- text ----------

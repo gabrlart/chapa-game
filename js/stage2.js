@@ -143,7 +143,7 @@ function drawEntity(o, t, X) {
   let f;
   if (isP) { const D = CHARS[o.cid]; let an = o.st, tt = o.stT; if (o.down) { an = 'down'; tt = t; } if (an === 'barrage') { an = ['atk1', 'atk2', 'atk3'][Math.floor(o.stT * o.bar * 5) % 3]; tt = ((o.stT * o.bar * 5) % 1) * 0.2; } if (an === 'idle' && o.idleT > 10 && D.anims.idleLong) { an = 'idleLong'; tt = o.idleT - 10; if (tt > D.anims.idleLong.dur) o.idleT = 0; } if (an === 'gorilla') an = D.anims.gorilla ? 'gorilla' : 'idle'; if (an === 'special' && o.cid === 'simao') tt = o.stT % 0.4; if (an === 'revive') tt = t; if (an === 'walk' || an === 'run' || an === 'idle' || an === 'grabbed' || an === 'win') tt = o.animClock || t;
     f = frameOf(D, look(o), D.anims[an] ? an : 'idle', tt, lookKey(o), o.form === 'gold' ? 1.6 / (D.size || 1) : 1);
-    if (o.form) glow(x, y - 30 * sz, 50 * sz, o.form === 'blue' ? [90, 200, 255] : [255, 200, 60], 0.35 + 0.1 * Math.sin(t * 8));
+    if (o.form) glow(x, y - 30 * sz, 50 * sz, o.form === 'blue' ? [90, 200, 255] : o.redT > 0 ? [255, 50, 30] : [255, 200, 60], 0.35 + 0.1 * Math.sin(t * 8));
     if (look(o).aura) glow(x, y - 30, 46, look(o).aura, 0.25); if (D.evo && typeof drawEvoAura === 'function') drawEvoAura(o, f, x, y, t, sz);
     if (o.st === 'special' || o.st === 'strong') glow(x + o.face * 16, y - 34, 40, CHARS[o.cid].col, 0.35);
   } else { const [an, tt] = enemyAnim(o); o.anim = an; o.animT = tt; f = enemyFrame(o); if (o.gore) f = goreFrame(o, f, x, y); if (o.st === 'tell' || (o.st && o.st.startsWith('b_') && o.stT < 0.5)) glow(x, y - 40 * sz, 30, [255, 40, 40], 0.3 + 0.2 * Math.sin(t * 30)); }

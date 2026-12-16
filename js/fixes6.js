@@ -17,3 +17,11 @@
       draw: o => { const X = o.x - S.camX, Y = sy(o.y) - o.z; G.save(); G.globalCompositeOperation = 'lighter'; glow(X, Y, o.r * 3.2, [170, 70, 255], 0.9); G.fillStyle = '#e8c8ff'; G.beginPath(); G.arc(X, Y, o.r * 0.6, 0, 7); G.fill(); G.fillStyle = 'rgba(190,90,255,0.6)'; for (let i = 1; i < 5; i++) { G.beginPath(); G.arc(X - Math.sign(o.vx) * i * 7, Y + Math.sin(S.t * 30 + i) * 2, o.r * (0.6 - i * 0.1), 0, 7); G.fill(); } G.restore(); } });
     return true; }; }
 if (CHARS.badalo_evo) { CHARS.badalo_evo.special = 'Forma Abissal'; CHARS.badalo_evo.ultName = 'FORMA ABISSAL!'; }
+
+// --- Micanca evoluído: Gorila Vermelho de verdade (sprite vermelho enquanto o especial dura)
+{ const RED = M('#ffb0a0', '#ff3a2a', '#c01a10', '#6a0808'), H = APE_HEAD(0, 1);
+  const redHead = (px, p, hv, t) => { const g = MAT.goldS; MAT.goldS = RED; try { H(px, p, hv, t); } finally { MAT.goldS = g; } };
+  const MICANCA_RED = Object.assign({}, MICANCA_GOLD, { skin: RED, hands: RED, headFn: redHead, bot: { t: 'shorts', m: RED, cord: false }, aura: [255, 40, 30] });
+  const _lk = look, _lkk = lookKey;
+  look = function (p) { if (p.form === 'gold' && p.redT > 0 && p.cid === 'micanca_evo') return MICANCA_RED; return _lk(p); };
+  lookKey = function (p) { return _lkk(p) + (p.form === 'gold' && p.redT > 0 && p.cid === 'micanca_evo' ? 'R' : ''); }; }
