@@ -25,7 +25,7 @@ function spawnEnemy(kind, side, opt = {}) {
   if (opt.drop) { e.z = 240; }
   S.enemies.push(e); return e;
 }
-function enemyFrame(e) { if (e.D.sheet) return sheetFrame(e); return frameOf(e.D, e.look, e.anim || 'idle', e.animT || 0, e.key + (e.boss ? 'B' : ''), e.boss ? e.size / (e.D.size || 1) : 1); }
+function enemyFrame(e) { if (e.D.sheet) return sheetFrame(e); return frameOf(e.D, e.look, e.anim || 'idle', e.animT || 0, e.boss ? e.kind + 'B' : e.key, e.boss ? e.size / (e.D.size || 1) : 1); }
 function warnCircle(x, y, r, dur, cb) { S.warns.push({ k: 'c', x, y, r, t: 0, dur, cb, pfx: 1 }); telegraph(x, y, r, dur + 0.15); SFX.warn(); }
 function warnLine(x0, x1, y, w, dur, cb) { S.warns.push({ k: 'l', x0, x1, y, w, t: 0, dur, cb }); SFX.warn(); }
 function nearestP(e) { let b = null, bd = 1e9; for (const p of S.players) { if (p.down) continue; const d = Math.abs(p.x - e.x) + Math.abs(p.y - e.y) * 2; if (d < bd) { bd = d; b = p; } } return b; }

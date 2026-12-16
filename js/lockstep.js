@@ -73,7 +73,7 @@ frame = function (ts) { const raw = (ts - LAST) / 1000 || 0; LAST = ts;
   const dt = Math.min(0.25, raw); pollInput();
   try {
     if (NET.role === 'host') { if (NET.pending && netCanSync()) hostStartSession(); hostSampleFrame(); NET.acc += dt; let n = 0; while (NET.acc >= STEP && n < 6) { hostTick(); NET.acc -= STEP; n++; } if (n >= 6) NET.acc = 0; }
-    else if (NET.role === 'client') { clientSend(); NET.acc += dt; const B = NET.buf, extra = B.length > 8 ? B.length - 4 : 0; let n = 0;
+    else if (NET.role === 'client') { clientSend(); NET.acc += dt; const B = NET.buf, extra = B.length > 60 ? B.length - 4 : B.length > 6 ? Math.min(3, B.length - 4) : 0; let n = 0;
       while (B.length && n < 20 && (NET.acc >= STEP || n < extra)) { const m = B.shift(); if (m.v) NET.vdevs = m.v; runTick(m.i || {}); NET.acc = Math.max(0, NET.acc - STEP); n++; } if (!B.length) NET.acc = Math.min(NET.acc, STEP);
       if (KEYS.Escape) { NET.leaveT += dt; if (NET.leaveT > 1.2) { NET.leaveT = 0; netClose(); goScreen('title'); } } else NET.leaveT = 0; }
     if (NET.desync > 0) NET.desync -= dt;

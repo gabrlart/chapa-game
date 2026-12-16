@@ -75,12 +75,18 @@ const SFX = {
 };
 // ---------- sprite cache ----------
 const SPR = {};
+// recorta o quadro só na área desenhada: menos memória e desenho bem mais leve
+function cropPix(px, W, H, ox, oy) { const a = px.c; let x0 = W, y0 = H, x1 = -1, y1 = -1; for (let y = 0; y < H; y++) { const r = y * W; for (let x = 0; x < W; x++) if (a[r + x] >= 0) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y; } }
+  const c = document.createElement('canvas'); c.res = RES; if (x1 < 0) { c.width = c.height = 2; c.ox = c.nox = ox; c.oy = c.noy = oy; return c; } x0 = Math.max(0, x0 - 2) & ~1; y0 = Math.max(0, y0 - 2) & ~1; x1 = Math.min(W - 1, x1 + 2); y1 = Math.min(H - 1, y1 + 2);
+  const cw = x1 - x0 + 1, ch = y1 - y0 + 1; c.width = cw; c.height = ch; const ctx = c.getContext('2d'), id = ctx.createImageData(cw, ch), d = id.data;
+  for (let y = 0; y < ch; y++) { const r = (y + y0) * W + x0, o = y * cw; for (let x = 0; x < cw; x++) { const v = a[r + x]; if (v < 0) continue; const q = (o + x) * 4; d[q] = v >> 16 & 255; d[q + 1] = v >> 8 & 255; d[q + 2] = v & 255; d[q + 3] = 255; } }
+  ctx.putImageData(id, 0, 0); c.ox = ox - x0 / RES; c.oy = oy - y0 / RES; c.nox = ox - x0; c.noy = oy - y0; return c; }
 function frameOf(D, look, an, t, key, sizeMul = 1) {
   const A = D.anims[an] || D.anims.idle; const n = Math.max(1, Math.round(A.dur * A.fps)); let i = Math.floor(t * A.fps); i = A.loop ? ((i % n) + n) % n : Math.min(n - 1, Math.max(0, i));
   const k = key + '|' + an + '|' + i; let c = SPR[k]; if (c) return c;
   const sc = (D.size || 1) * sizeMul, fr = D.front; const w = Math.ceil((fr ? 200 : 170) * sc), h = Math.ceil((fr ? 270 : 150) * sc), ox = Math.round((fr ? 100 : 70) * sc), oy = Math.round((fr ? 250 : 138) * sc);
   const [p, fx] = A.f(i / A.fps); const px = new Pix(w * RES, h * RES, ox * RES, oy * RES, sc * RES); px.blk = true; drawHuman(px, p, look, i / A.fps, fx); px.finish(look && look.ol);
-  c = document.createElement('canvas'); c.width = w * RES; c.height = h * RES; px.toCanvas(c); c.ox = ox; c.oy = oy; c.res = RES; SPR[k] = c; return c;
+  c = cropPix(px, w * RES, h * RES, ox, oy); SPR[k] = c; return c;
 }
 function animDone(D, an, t) { const A = D.anims[an]; return !A || (!A.loop && t >= A.dur); }
 // ---------- text ----------
