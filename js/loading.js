@@ -33,17 +33,20 @@ function ldReport() { if (!S || !S.loading || LD.sent || LD.id !== S.id) return;
 { const SC = SCREENS.stage, _u = SC.upd, _d = SC.draw;
   SC.upd = function (dt) { if (S && S.loading) { const L = S.loading; L.t += dt; if (L.need.every(k => L.ready[k]) || L.t > 45) { S.loading = null; } return; } return _u.call(this, dt); };
   SC.draw = function () { if (S && S.loading) return drawLoading(); return _d.call(this); }; }
+const LOAD_CAPA = new Image(); LOAD_CAPA.src = 'assets/capa.jpg?v=1';
 function drawLoading() { const L = S.loading, SD = S.SD, t = GT; G.fillStyle = '#0c0714'; G.fillRect(0, 0, GW, GH);
-  for (let i = 0; i < 40; i++) { const x = (i * 97 + t * 30 * (1 + i % 3)) % (GW + 20) - 10, y = (i * 53) % GH; G.fillStyle = i % 3 ? 'rgba(255,210,58,0.25)' : 'rgba(170,90,255,0.3)'; G.fillRect(x | 0, y, 2, 2); }
-  T('CARREGANDO', GW / 2, 40, '#ffd23a', 16, 'center'); T(SD.name || S.id, GW / 2, 64, '#fff', 8, 'center');
-  const done = LD.total ? 1 - LD.jobs.length / LD.total : 1, bw = 300, bx = GW / 2 - bw / 2, by = 92; G.fillStyle = '#2a1a3a'; G.fillRect(bx, by, bw, 12); G.fillStyle = '#ffd23a'; G.fillRect(bx, by, Math.round(bw * done), 12); G.strokeStyle = '#fff'; G.strokeRect(bx + 0.5, by + 0.5, bw - 1, 11);
-  T(Math.round(done * 100) + '%', GW / 2, by + 18, '#c8b8e8', 8, 'center');
+  if (LOAD_CAPA.complete && LOAD_CAPA.naturalWidth) { const z = 1 + 0.04 * Math.min(1, (L.t || 0) / 20 + (t % 40) / 400), iw = GW * z, ih = iw * LOAD_CAPA.naturalHeight / LOAD_CAPA.naturalWidth, sm = G.imageSmoothingEnabled; G.imageSmoothingEnabled = true; G.imageSmoothingQuality = 'high'; G.drawImage(LOAD_CAPA, (GW - iw) / 2, Math.min(0, (GH - ih) / 2) - 6, iw, Math.max(ih, GH + 12)); G.imageSmoothingEnabled = sm; }
+  const gr = G.createLinearGradient(0, 160, 0, GH); gr.addColorStop(0, 'rgba(8,4,16,0)'); gr.addColorStop(0.35, 'rgba(8,4,16,0.82)'); gr.addColorStop(1, 'rgba(8,4,16,0.96)'); G.fillStyle = gr; G.fillRect(0, 160, GW, GH - 160);
+  const done = LD.total ? 1 - LD.jobs.length / LD.total : 1, bw = 300, bx = GW / 2 - bw / 2, by = 206;
+  T('CARREGANDO' + '.'.repeat(1 + Math.floor(t * 3) % 3), bx, by - 14, '#ffd23a', 8); T(SD.name || S.id, bx + bw, by - 14, '#fff', 8, 'right');
+  G.fillStyle = '#2a1a3a'; G.fillRect(bx, by, bw, 8); G.fillStyle = '#ffd23a'; G.fillRect(bx, by, Math.round(bw * done), 8); G.fillStyle = 'rgba(255,255,255,0.35)'; G.fillRect(bx, by, Math.round(bw * done), 2); G.strokeStyle = '#fff'; G.strokeRect(bx - 0.5, by - 0.5, bw + 1, 9);
+  T(Math.round(done * 100) + '%', bx + bw + 8, by, '#c8b8e8', 8);
   const need = L.need, ok = need.filter(k => L.ready[k]).length;
-  if (need.length > 1 || need[0] !== 'L') { T(ok + ' DE ' + need.length + ' JOGADORES PRONTOS', GW / 2, 140, ok === need.length ? '#7aff8a' : '#fff', 8, 'center');
-    need.forEach((k, i) => { const x = GW / 2 + (i - (need.length - 1) / 2) * 70, nick = (typeof NET !== 'undefined' && (NET.peers.find(p => p.pi === +k) || {}).nick) || 'P' + (+k + 1), r = L.ready[k];
-      G.fillStyle = r ? 'rgba(80,220,110,0.25)' : 'rgba(255,255,255,0.06)'; G.fillRect(x - 32, 158, 64, 30); G.strokeStyle = r ? '#7aff8a' : '#5a4a6a'; G.strokeRect(x - 31.5, 158.5, 63, 29); T(nick.slice(0, 9), x, 163, '#fff', 8, 'center'); T(r ? 'PRONTO' : 'carregando' + '.'.repeat(1 + Math.floor(t * 3) % 3), x, 175, r ? '#7aff8a' : '#c8b8e8', 8, 'center'); }); }
-  if (LD.sent && ok < need.length) T('Esperando os outros jogadores...', GW / 2, 210, '#ffd23a', 8, 'center');
+  if (need.length > 1 || need[0] !== 'L') { T(ok + ' DE ' + need.length + ' JOGADORES PRONTOS', bx, by + 13, ok === need.length ? '#7aff8a' : '#fff', 8);
+    need.forEach((k, i) => { const w = 46, x = bx + bw - (need.length - i) * (w + 3), nick = (typeof NET !== 'undefined' && (NET.peers.find(p => p.pi === +k) || {}).nick) || 'P' + (+k + 1), r = L.ready[k];
+      G.fillStyle = r ? 'rgba(80,220,110,0.35)' : 'rgba(255,255,255,0.08)'; G.fillRect(x, by + 12, w, 12); G.strokeStyle = r ? '#7aff8a' : '#5a4a6a'; G.strokeRect(x + 0.5, by + 12.5, w - 1, 11); T(nick.slice(0, 7), x + w / 2, by + 14, r ? '#c8ffd0' : '#aaa', 8, 'center'); });
+    if (LD.sent && ok < need.length) T('Esperando os outros jogadores...', GW / 2, by + 30, '#ffd23a', 8, 'center'); }
   const tips = ['Dica: segure K pra usar o golpe forte.', 'Dica: 120 abates com um personagem liberam a evolução.', 'Dica: chefões surpresa podem aparecer depois do último chefe!', 'Dica: quebre as caixas pra achar cura.', 'Dica: o dash (L) deixa você invencível por um instante.'];
-  T(tips[Math.floor((S.id.charCodeAt(0) + S.id.charCodeAt(2)) % tips.length)], GW / 2, GH - 24, '#8a7aa8', 8, 'center'); }
+  T(tips[Math.floor((S.id.charCodeAt(0) + S.id.charCodeAt(2)) % tips.length)], GW / 2, GH - 14, '#b8a8d8', 8, 'center'); }
 // trabalho do loading roda fora da simulação, no laço de quadros
 { const _f = frame; frame = function (ts) { _f(ts); if (S && S.loading && LD.id === S.id) { if (LD.jobs.length) ldStep(40); else ldReport(); } }; }
