@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estúdio de Dublagem — Chapa Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#120a1c;--card:#1e1230;--ink:#f6efff;--dim:#b7a6cf;--acc:#ffd23a;--rec:#ff3b5c;--ok:#5be38a;--line:#3a2853}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.bungee{font-family:Bungee,Impact,sans-serif;font-weight:400;letter-spacing:.5px}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;background:var(--line);color:var(--ink)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.wrap{max-width:860px;margin:0 auto;padding:16px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:linear-gradient(180deg,#2b1144,#120a1c);border-bottom:3px solid var(--acc)}
+header .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header h1{margin:0;font-size:28px;line-height:1.05;color:var(--acc)}
+header p{margin:0;color:var(--dim);font-size:14px}
+#voltar{background:transparent;border:2px solid var(--line)}
+</style>
+<header><div class="wrap">
+  <button id="voltar" class="hide" aria-label="Voltar para a lista">◀ Personagens</button>
+  <div><h1>Estúdio de Dublagem</h1><p>Chapa Game · grave as falas do seu personagem e mande pelo WhatsApp</p></div>
+</div></header>
+
+<style>
+#lista h2{font-size:18px;margin:22px 0 10px;color:var(--dim)}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pers{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px;text-align:left;min-height:84px;display:flex;flex-direction:column;justify-content:space-between}
+.pers b{font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:15px;line-height:1.15}
+.pers small{color:var(--dim)}
+.pers .barra{height:6px;background:#00000055;border-radius:3px;margin-top:8px;overflow:hidden}
+.pers .barra i{display:block;height:100%;background:var(--ok)}
+#dublador{width:100%;font-size:16px;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+</style>
+<main id="lista" class="wrap">
+  <label for="dublador" style="color:var(--dim);font-size:14px">Seu nome (vai no nome do arquivo, opcional)</label>
+  <input id="dublador" autocomplete="name" placeholder="Ex.: Gabriel">
+  <p id="carregando" style="color:var(--dim)">Carregando roteiro…</p>
+  <h2>Selecione o personagem que você deseja dublar</h2>
+  <div id="gradeJog" class="grade"></div>
+  <h2>Chefões e personagens da história</h2>
+  <div id="gradeOut" class="grade"></div>
+</main>
+
+<style>
+#estudio .topo{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#estudio h2{margin:6px 0;font-size:26px;color:var(--acc)}
+#prog{color:var(--dim);font-size:14px}
+.fala{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;margin:12px 0}
+.chip{display:inline-block;background:var(--acc);color:#1a0f00;font-weight:800;font-size:13px;border-radius:99px;padding:2px 10px}
+.chip.imp{background:#8a5cff;color:#fff}
+.fala h3{margin:10px 0 4px;font-size:15px;color:var(--dim);font-weight:600}
+.texto{font-size:24px;font-weight:800;line-height:1.25;margin:6px 0 10px}
+.ctx{color:var(--dim);font-size:14px;border-left:3px solid var(--line);padding-left:10px}
+.gravar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:16px}
+#rec{width:96px;height:96px;border-radius:50%;background:var(--rec);font-size:15px;font-weight:800;box-shadow:0 0 0 6px #ff3b5c33}
+#rec.on{animation:pulso 1s infinite;background:#fff;color:var(--rec)}
+@keyframes pulso{50%{box-shadow:0 0 0 16px #ff3b5c22}}
+.tempo{flex:1;min-width:160px}
+.tempo .t{font-family:Bungee,Impact,sans-serif;font-size:28px}
+.tempo .barra{height:10px;background:#00000066;border-radius:5px;overflow:hidden}
+.tempo .barra i{display:block;height:100%;width:0;background:var(--rec)}
+#nivel{height:6px;margin-top:6px;background:var(--ok);width:0;border-radius:3px;transition:width .08s}
+.acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.acoes .pri{background:var(--acc);color:#1a0f00;font-weight:800}
+#msg{color:var(--acc);min-height:24px;font-size:14px}
+.itens{display:grid;gap:6px;margin-top:8px}
+.item{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;background:transparent;border:1px solid var(--line);text-align:left;padding:8px 10px;border-radius:10px;min-height:44px}
+.item.atual{border-color:var(--acc);background:#ffd23a14}
+.item .ok{color:var(--ok);font-weight:800}
+.item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.item em{color:var(--dim);font-size:12px;font-style:normal}
+.exportar{background:#2b1144;border:2px solid var(--acc);border-radius:18px;padding:16px;margin:20px 0}
+.exportar h2{font-size:20px!important}
+.exportar .acoes button{flex:1 1 200px}
+#whats{background:#25d366;color:#04260f;font-weight:800}
+</style>
+<main id="estudio" class="wrap hide">
+  <div class="topo"><h2 id="nomeP"></h2><span id="prog"></span></div>
+  <section class="fala" aria-live="polite">
+    <span id="cat" class="chip"></span> <span id="imp" class="chip imp hide">IMPROVISO</span>
+    <h3 id="tit"></h3>
+    <div id="texto" class="texto"></div>
+    <div id="ctx" class="ctx"></div>
+    <div class="gravar">
+      <button id="rec" aria-label="Gravar">GRAVAR</button>
+      <div class="tempo">
+        <div class="t"><span id="seg">0.0</span>s <small style="font-size:14px;color:var(--dim)">de <span id="lim"></span>s</small></div>
+        <div class="barra"><i id="barraT"></i></div>
+        <div id="nivel"></div>
+      </div>
+    </div>
+    <div class="acoes">
+      <button id="ouvir" disabled>▶ Ouvir</button>
+      <button id="ant">◀ Anterior</button>
+      <button id="prox" class="pri">Próxima ▶</button>
+    </div>
+    <div id="msg"></div>
+  </section>
+
+  <section class="exportar">
+    <h2>Terminou? Exportar</h2>
+    <p style="margin:4px 0;color:var(--dim);font-size:14px">Junta tudo num MP3 só, na ordem, com um bip antes de cada fala e um roteiro com os tempos. Também dá pra baixar as falas separadas.</p>
+    <div class="acoes">
+      <button id="whats">Compartilhar no WhatsApp</button>
+      <button id="baixarMp3">Baixar MP3</button>
+      <button id="baixarZip">Baixar falas separadas (ZIP)</button>
+    </div>
+    <div id="msgExp" style="color:var(--acc);min-height:22px;margin-top:8px;font-size:14px"></div>
+  </section>
+
+  <h2 style="font-size:18px;color:var(--dim)">Todas as falas</h2>
+  <div id="itens" class="itens"></div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let ROT = [], P = null, idx = 0, takes = {}, gravando = null, ouvindo = null;
+
+// ---------- banco local (as gravações ficam salvas no aparelho) ----------
+let dbp = null;
+function db() {
+  if (!dbp) dbp = new Promise((ok, erro) => { const r = indexedDB.open('dublagem-chapa', 1); r.onupgradeneeded = () => r.result.createObjectStore('takes'); r.onsuccess = () => ok(r.result); r.onerror = () => erro(r.error); });
+  return dbp;
+}
+async function dbGet(k) { try { const d = await db(); return await new Promise(ok => { const q = d.transaction('takes').objectStore('takes').get(k); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); }); } catch (e) { return null; } }
+async function dbPut(k, v) { try { const d = await db(); d.transaction('takes', 'readwrite').objectStore('takes').put(v, k); } catch (e) {} }
+async function dbKeys() { try { const d = await db(); return await new Promise(ok => { const q = d.transaction('takes').objectStore('takes').getAllKeys(); q.onsuccess = () => ok(q.result); q.onerror = () => ok([]); }); } catch (e) { return []; } }
+
+try { $('dublador').value = localStorage.getItem('dublador') || ''; } catch (e) {}
+$('dublador').addEventListener('input', () => { try { localStorage.setItem('dublador', $('dublador').value); } catch (e) {} });
+
+// ---------- lista de personagens ----------
+async function lista() {
+  const chaves = new Set(await dbKeys());
+  const card = p => { const n = p.linhas.filter(l => chaves.has(p.id + '/' + l.cod)).length;
+    return `<button class="pers" data-id="${esc(p.id)}"><b>${esc(p.nome)}</b><small>${n} de ${p.linhas.length} falas gravadas</small><div class="barra"><i style="width:${100 * n / p.linhas.length}%"></i></div></button>`; };
+  $('gradeJog').innerHTML = ROT.filter(p => p.grupo === 'Jogáveis').map(card).join('');
+  $('gradeOut').innerHTML = ROT.filter(p => p.grupo !== 'Jogáveis').map(card).join('');
+}
+document.addEventListener('click', e => { const b = e.target.closest('.pers'); if (b) abrir(b.dataset.id); });
+
+async function abrir(id) {
+  P = ROT.find(p => p.id === id); takes = {}; pronto = null; $('whats').textContent = 'Compartilhar no WhatsApp';
+  for (const l of P.linhas) { const t = await dbGet(P.id + '/' + l.cod); if (t) takes[l.cod] = t; }
+  idx = Math.max(0, P.linhas.findIndex(l => !takes[l.cod]));
+  $('lista').classList.add('hide'); $('estudio').classList.remove('hide'); $('voltar').classList.remove('hide');
+  $('nomeP').textContent = P.nome; mostrar(); scrollTo(0, 0);
+}
+$('voltar').onclick = () => { parar(); P = null; $('estudio').classList.add('hide'); $('lista').classList.remove('hide'); $('voltar').classList.add('hide'); lista(); };
+
+function mostrar() {
+  const l = P.linhas[idx];
+  $('cat').textContent = l.cat; $('imp').classList.toggle('hide', !l.improviso);
+  $('tit').textContent = `${idx + 1}/${P.linhas.length} · ${l.titulo}`;
+  $('texto').textContent = l.texto ? (l.improviso ? 'Sugestão: "' + l.texto + '"' : '"' + l.texto + '"') : (l.improviso ? 'Fala livre — improvise!' : '');
+  $('ctx').textContent = l.contexto;
+  $('nivel').style.width = '0'; $('lim').textContent = l.limite; $('seg').textContent = takes[l.cod] ? (takes[l.cod].dur || 0).toFixed(1) : '0.0';
+  $('barraT').style.width = takes[l.cod] ? '100%' : '0';
+  $('ouvir').disabled = !takes[l.cod]; $('ant').disabled = idx === 0;
+  $('prox').textContent = idx === P.linhas.length - 1 ? 'Fim ✔' : 'Próxima ▶';
+  $('msg').textContent = takes[l.cod] ? 'Já gravada. Ouça, regrave ou siga para a próxima.' : '';
+  $('rec').textContent = takes[l.cod] ? 'REGRAVAR' : 'GRAVAR';
+  const feitas = Object.keys(takes).length;
+  $('prog').textContent = `${feitas} de ${P.linhas.length} gravadas`;
+  $('itens').innerHTML = P.linhas.map((x, i) => `<button class="item${i === idx ? ' atual' : ''}" data-i="${i}"><span class="ok">${takes[x.cod] ? '✔' : ''}</span><span>${esc(x.texto ? x.texto : x.titulo)}<br><em>${esc(x.cat)} · ${esc(x.titulo)}</em></span><em>${x.limite}s</em></button>`).join('');
+}
+$('itens').addEventListener('click', e => { const b = e.target.closest('.item'); if (b) { parar(); idx = +b.dataset.i; mostrar(); scrollTo({ top: 0, behavior: 'smooth' }); } });
+$('ant').onclick = () => { parar(); if (idx > 0) { idx--; mostrar(); } };
+$('prox').onclick = () => { parar(); if (idx < P.linhas.length - 1) { idx++; mostrar(); } else { $('msg').textContent = 'Todas passadas! Agora é só exportar aqui embaixo.'; document.querySelector('.exportar').scrollIntoView({ behavior: 'smooth' }); } };
+
+// ---------- gravação ----------
+let stream = null;
+async function microfone() {
+  if (stream) return stream;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('Este navegador não grava áudio. Abra o link no Chrome (Android) ou Safari (iPhone).');
+  stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true } });
+  return stream;
+}
+function parar() { if (gravando) gravando.stop(); if (ouvindo) { ouvindo.pause(); ouvindo = null; } }
+$('rec').onclick = async () => {
+  if (gravando) { gravando.stop(); return; }
+  parar();
+  let s; try { s = await microfone(); } catch (e) { $('msg').textContent = e.name === 'NotAllowedError' ? 'Permita o microfone para gravar (no cadeado da barra de endereço).' : (e.message || 'Não deu para abrir o microfone.'); return; }
+  const l = P.linhas[idx], partes = [];
+  const tipo = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
+  const mr = new MediaRecorder(s, tipo ? { mimeType: tipo } : {});
+  const ac = new (window.AudioContext || window.webkitAudioContext)(); const an = ac.createAnalyser(); an.fftSize = 512; ac.createMediaStreamSource(s).connect(an);
+  const buf = new Uint8Array(an.fftSize); const t0 = performance.now();
+  mr.ondataavailable = e => { if (e.data.size) partes.push(e.data); };
+  mr.onstop = async () => {
+    gravando = null; ac.close(); $('rec').classList.remove('on');
+    const dur = (performance.now() - t0) / 1000;
+    const blob = new Blob(partes, { type: mr.mimeType || tipo || 'audio/webm' });
+    takes[l.cod] = { blob, dur }; await dbPut(P.id + '/' + l.cod, takes[l.cod]);
+    pronto = null; $('whats').textContent = 'Compartilhar no WhatsApp';
+    mostrar(); $('msg').textContent = 'Gravado! Ouça para conferir ou siga para a próxima.';
+  };
+  gravando = mr; mr.start(100); $('rec').classList.add('on'); $('rec').textContent = 'PARAR'; $('msg').textContent = 'Gravando… toque de novo para parar.';
+  const passo = () => {
+    if (gravando !== mr) return;
+    const t = (performance.now() - t0) / 1000;
+    $('seg').textContent = t.toFixed(1); $('barraT').style.width = Math.min(100, 100 * t / l.limite) + '%';
+    an.getByteTimeDomainData(buf); let pico = 0; for (const v of buf) pico = Math.max(pico, Math.abs(v - 128));
+    $('nivel').style.width = Math.min(100, pico / 1.2) + '%';
+    if (t >= l.limite) { mr.stop(); return; }
+    requestAnimationFrame(passo);
+  };
+  requestAnimationFrame(passo);
+};
+$('ouvir').onclick = () => { const t = takes[P.linhas[idx].cod]; if (!t) return; parar(); ouvindo = new Audio(URL.createObjectURL(t.blob)); ouvindo.play().catch(() => {}); };
+
+// ---------- exportação ----------
+const SR = 44100;
+async function pcm(blob) {
+  const ac = new (window.AudioContext || window.webkitAudioContext)();
+  const b = await ac.decodeAudioData(await blob.arrayBuffer()); ac.close();
+  const off = new OfflineAudioContext(1, Math.ceil(b.duration * SR), SR);
+  const src = off.createBufferSource(); src.buffer = b; src.connect(off.destination); src.start();
+  let d = (await off.startRendering()).getChannelData(0);
+  // corta silêncio do começo e do fim (deixa 0,12 s de folga)
+  let a = 0, z = d.length - 1; while (a < z && Math.abs(d[a]) < 0.02) a++; while (z > a && Math.abs(d[z]) < 0.02) z--;
+  return d.slice(Math.max(0, a - SR * 0.12), Math.min(d.length, z + SR * 0.12));
+}
+const silencio = s => new Float32Array(Math.round(s * SR));
+function bip() { const n = Math.round(0.12 * SR), d = new Float32Array(n); for (let i = 0; i < n; i++) d[i] = Math.sin(2 * Math.PI * 1000 * i / SR) * 0.35 * Math.min(1, i / 300, (n - i) / 300); return d; }
+function mp3(partes) {
+  const enc = new lamejs.Mp3Encoder(1, SR, 128), out = [];
+  for (const p of partes) { const i16 = new Int16Array(p.length); for (let i = 0; i < p.length; i++) i16[i] = Math.max(-1, Math.min(1, p[i])) * 32767;
+    for (let i = 0; i < i16.length; i += 1152) { const m = enc.encodeBuffer(i16.subarray(i, i + 1152)); if (m.length) out.push(m); } }
+  const f = enc.flush(); if (f.length) out.push(f);
+  return new Blob(out, { type: 'audio/mpeg' });
+}
+const nomeArq = () => { const n = (s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '')); const d = n($('dublador').value || ''); return 'Dublagem_' + n(P.nome) + (d ? '_' + d : ''); };
+const mmss = t => `${String(Math.floor(t / 60)).padStart(2, '0')}:${(t % 60).toFixed(1).padStart(4, '0')}`;
+
+async function montar() {
+  if (typeof lamejs === 'undefined') throw new Error('Sem internet para carregar o conversor de MP3. Tente de novo com conexão.');
+  const feitas = P.linhas.map((l, i) => [l, i]).filter(([l]) => takes[l.cod]);
+  if (!feitas.length) throw new Error('Nenhuma fala gravada ainda.');
+  const partes = [silencio(0.5)], rot = [`DUBLAGEM — ${P.nome}  (${feitas.length} de ${P.linhas.length} falas)`, `Dublador: ${$('dublador').value || '-'}`, `Cada fala começa logo depois de um BIP. Código = nome da fala no jogo.`, ''];
+  const sep = [];
+  let t = 0.5;
+  for (const [l, i] of feitas) {
+    $('msgExp').textContent = `Preparando fala ${sep.length + 1} de ${feitas.length}…`;
+    const v = await pcm(takes[l.cod].blob);
+    partes.push(bip(), silencio(0.35)); t += 0.12 + 0.35;
+    rot.push(`${String(i + 1).padStart(2, '0')}  ${mmss(t)}  [${l.cod}]  ${l.cat} — ${l.titulo}${l.texto ? '  "' + l.texto + '"' : ''}`);
+    partes.push(v, silencio(1.2)); t += v.length / SR + 1.2;
+    sep.push({ nome: `${String(i + 1).padStart(2, '0')}_${l.cod}.mp3`, pcm: v });
+  }
+  $('msgExp').textContent = 'Convertendo para MP3…';
+  await new Promise(r => setTimeout(r, 30));
+  return { mp3: mp3(partes), txt: new Blob([rot.join('\r\n')], { type: 'text/plain' }), sep };
+}
+function baixar(blob, nome) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
+async function exportar(modo) {
+  try {
+    const r = await montar(), base = nomeArq();
+    if (modo === 'zip') {
+      const z = new JSZip(), pasta = z.folder(base);
+      for (const s of r.sep) pasta.file(s.nome, mp3([s.pcm]));
+      pasta.file(base + '_roteiro.txt', r.txt);
+      baixar(await z.generateAsync({ type: 'blob' }), base + '.zip'); $('msgExp').textContent = 'ZIP baixado!'; return;
+    }
+    const arqMp3 = new File([r.mp3], base + '.mp3', { type: 'audio/mpeg' }), arqTxt = new File([r.txt], base + '_roteiro.txt', { type: 'text/plain' });
+    if (modo === 'share') {
+      pronto = { id: P.id, n: Object.keys(takes).length, base, arqMp3, arqTxt, mp3: r.mp3 };
+      $('whats').textContent = 'Enviar no WhatsApp ✔';
+      $('msgExp').textContent = 'Arquivo pronto! Toque em "Enviar no WhatsApp" de novo.';
+      return;
+    }
+    if (false) {
+      const pacote = { files: [arqMp3, arqTxt], title: base, text: `Dublagem do ${P.nome} para o Chapa Game` };
+      const so = { files: [arqMp3], title: base };
+      if (navigator.canShare && navigator.canShare(pacote)) { await navigator.share(pacote); $('msgExp').textContent = 'Escolha o WhatsApp e mande como documento.'; return; }
+      if (navigator.canShare && navigator.canShare(so)) { await navigator.share(so); $('msgExp').textContent = 'Escolha o WhatsApp e mande como documento.'; return; }
+      $('msgExp').textContent = 'Este aparelho não compartilha arquivos direto. Baixei o MP3: anexe no WhatsApp como documento.';
+    }
+    baixar(r.mp3, base + '.mp3'); if (modo !== 'share') baixar(r.txt, base + '_roteiro.txt');
+    if (modo !== 'share') $('msgExp').textContent = 'MP3 e roteiro baixados!';
+  } catch (e) { if (e.name !== 'AbortError') $('msgExp').textContent = e.message || 'Não deu para exportar.'; }
+}
+let pronto = null;
+async function enviar() {
+  const { base, arqMp3, arqTxt } = pronto;
+  const pacote = { files: [arqMp3, arqTxt], title: base, text: `Dublagem do ${P.nome} para o Chapa Game` }, so = { files: [arqMp3], title: base };
+  try {
+    if (navigator.canShare && navigator.canShare(pacote)) await navigator.share(pacote);
+    else if (navigator.canShare && navigator.canShare(so)) await navigator.share(so);
+    else { baixar(pronto.mp3, base + '.mp3'); $('msgExp').textContent = 'Este aparelho não compartilha arquivos direto: baixei o MP3, anexe no WhatsApp como documento.'; return; }
+    $('msgExp').textContent = 'Escolha o WhatsApp e mande como documento.';
+  } catch (e) { if (e.name !== 'AbortError') { baixar(pronto.mp3, base + '.mp3'); $('msgExp').textContent = 'Não deu para abrir o compartilhar: baixei o MP3 para você anexar no WhatsApp.'; } }
+}
+$('whats').onclick = () => { if (pronto && P && pronto.id === P.id && pronto.n === Object.keys(takes).length) enviar(); else exportar('share'); };
+$('baixarMp3').onclick = () => exportar('mp3');
+$('baixarZip').onclick = () => exportar('zip');
+
+fetch('roteiro.json').then(r => r.json()).then(d => { ROT = d; $('carregando').remove(); lista(); }).catch(() => { $('carregando').textContent = 'Não consegui carregar o roteiro. Recarregue a página.'; });
+}
+</script>
+</body>
+</html>
