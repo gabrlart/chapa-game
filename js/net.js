@@ -2,7 +2,7 @@
 // Modelo "lockstep": todos rodam a MESMA simulação; o host junta os botões de todo mundo a cada
 // tick (60/s) e manda o pacote pra todos. Ninguém transmite vídeo. Conexão P2P via PeerJS.
 // ?nettest=1 usa um transporte falso (BroadcastChannel) só para testar entre abas do mesmo navegador.
-const MAXP = 6, NET_BUILD='2026-12-12t';
+const MAXP = 6, NET_BUILD='2026-12-12u';
 const NET = { role: null, peer: null, room: 0, conns: [], peers: [], myPi: 0, hostNick: '', status: '', rooms: [], scanning: false, ok: true, test: /nettest=1/.test(location.search),
   sess: false, sid: 0, tick: 0, buf: [], acc: 0, vdevs: [], cur: null, corr: {}, pending: false, leaveT: 0, desync: 0, ping: 0 };
 const NET_PREFIX = 'chapagame-ls-v2-sala-', NET_MAX_ROOMS = 12, NET_BTNS = ['u', 'd', 'l', 'r', 'a', 'b', 's', 't', 'ro'], NET_PRESS = ['pa', 'pb', 'ps', 'pt', 'pro', 'pu', 'pd', 'pl', 'pr', 'pst', 'pback'];

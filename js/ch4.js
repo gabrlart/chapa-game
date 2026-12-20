@@ -65,7 +65,7 @@ westChar('chapamafioso', { name: 'CHAPA MAFIOSO', title: 'O Chapa que Deu Certo'
     special: A(1.2, 12, t => [FP({ gF: [16, -94], eF: [22, -76], aF: -1.57, iF: null, gB: [-14, -60], eB: [-18, -50] }, { mouth: 'shout', eye: 'normal' }), []], 1),
     taunt: A(1.6, 12, t => [FP({ gF: [14, -70], eF: [18, -56], iF: null, gB: [-8, -40] }, { mouth: 'smile', eye: 'normal' }), []], 1),
   }; });
-westChar('takamatsu', { name: 'TAKAMATSU NO MORI', title: 'Ladrão de Cargas', col: [255, 80, 80], hp: 1, spd: 1, voice: 170 },
+westChar('takamatsu', { name: 'TAKAMASSU NO MURO', title: 'Ladrão de Cargas', col: [255, 80, 80], hp: 1, spd: 1, voice: 170 },
   { skin: MAT.skinL, hair: { t: 'bun', m: MAT.hairBk }, face: { eyes: 'normal', angryBrow: 1, stache: 0x1a1008, mouth: 'grit' }, top: { t: 'gi', m: M('#ff9a9a', '#d02a2a', '#8a1414', '#460808'), sleeve: 'long' }, bot: { t: 'pants', m: MAT.black, belt: MAT.goldS }, shoes: { t: 'boot', m: MAT.black } }, FB.slim,
   { gF: [14, -50], gB: [-6, -54], eF: [17, -44], eB: [-13, -46], fL: [-11, 0], fR: [12, 0], iF: 'katana', aF: 0.7, y: 0 },
   (K, GU) => { const { FP, FK, pose } = K; const cut = (up) => A(0.34, 20, t => { const a1 = up ? { gF: [28, -76], aF: -1.0, eF: null, tw: 0.4, x: 3 } : { gF: [30, -36], aF: 1.2, eF: null, tw: 0.4, x: 3 }; const fr = FK([[0, {}], [0.08, up ? { gF: [20, -30], aF: 1.6 } : { gF: [4, -80], aF: -2.0 }], [0.16, a1], [0.24, a1], [0.34, {}]], t); return [pose(fr, { mouth: 'shout', eye: 'angry' }), t > 0.1 && t < 0.24 ? [smear(up ? [20, -30] : [6, -80], up ? [30, -78] : [32, -34], 3.4, 0xff8a8a)] : []]; });
@@ -86,8 +86,8 @@ westChar('yumeko', { name: 'YUMEKO', title: 'Idol', col: [255, 120, 200], hp: 1,
   { gF: [13, -61], gB: [-3, -58], eF: [15, -46], eB: [-12, -46], fL: [-10, 0], fR: [11, 0], y: 0.6 },
   (K, GU) => { const { FP } = K; return { idle: A(1.6, 12, t => [FP({ y: -Math.abs(Math.sin(t * 4)) * 2, gF: [16, -88], eF: [20, -70] }, { mouth: 'open', eye: 'normal' }), []], 1) }; });
 Object.assign(BOSSES, { chapamafioso: { size: 1.3, hp: 1250 }, takamatsu: { size: 1.25, hp: 1150 }, chapaquadrado: { size: 1.35, hp: 1350 } });
-Object.assign(SPEAKERS, { 'CHAPA MAFIOSO': { pitch: 115, col: '#f0f0f0' }, 'CAPANGA LEAL': { pitch: 70, col: '#8a8a94' }, 'TAKAMATSU NO MORI': { pitch: 170, col: '#ff6a6a' }, 'GOZO NA COXA': { pitch: 140, col: '#ffb06a' }, 'CHAPA QUADRADO': { pitch: 110, col: '#5ac8ff' }, YUMEKO: { pitch: 280, col: '#ff7ac8' } });
-Object.assign(SPEAKER_SRC, { 'CHAPA MAFIOSO': ['c', 'chapamafioso'], 'TAKAMATSU NO MORI': ['c', 'takamatsu'], 'CHAPA QUADRADO': ['c', 'chapaquadrado'], YUMEKO: ['c', 'yumeko'], 'CAPANGA LEAL': ['e', 'capanga'], 'GOZO NA COXA': ['e', 'gozo'] });
+Object.assign(SPEAKERS, { 'CHAPA MAFIOSO': { pitch: 115, col: '#f0f0f0' }, 'CAPANGA LEAL': { pitch: 70, col: '#8a8a94' }, 'TAKAMASSU NO MURO': { pitch: 170, col: '#ff6a6a' }, 'GOZO NA COXA': { pitch: 140, col: '#ffb06a' }, 'CHAPA QUADRADO': { pitch: 110, col: '#5ac8ff' }, YUMEKO: { pitch: 280, col: '#ff7ac8' } });
+Object.assign(SPEAKER_SRC, { 'CHAPA MAFIOSO': ['c', 'chapamafioso'], 'TAKAMASSU NO MURO': ['c', 'takamatsu'], 'CHAPA QUADRADO': ['c', 'chapaquadrado'], YUMEKO: ['c', 'yumeko'], 'CAPANGA LEAL': ['e', 'capanga'], 'GOZO NA COXA': ['e', 'gozo'] });
 // ---------- IA genérica dos chefes dos caps. 4/5 (fica mais agressiva com mais jogadores) ----------
 const B45PAT = {}, B45PRE = {};
 const B45 = {
@@ -133,12 +133,12 @@ Object.assign(STAGE_DATA, {
     bossIntro: [['CHAPA MAFIOSO', 'Ora, ora... o Chapa de chinelo. Eu sou o Chapa que deu certo.'], ['CHAPA', 'Deu certo? Tu deu foi trabalho pra mim.'], ['CHAPA MAFIOSO', 'Esse dedo de prata? Foi o preço da última dívida. A tua vai sair mais cara.']],
     bossOutro: [['CHAPA MAFIOSO', 'Pode levar o dinheiro... mas a classe fica comigo.'], [M4, 'Olha a mala de dinheiro! E essas armas douradas, Chapa!'], ['JP FARMADOR', 'Dourado é raridade lendária, papai!']] },
   '4-2': { name: 'TÓQUIO NEON', music: 'ch4b', len: 2600, shopX: 1260, enemies: ['ninja', 'yakuza', 'ninjarco'], vendor: ['moscou', 'chacal'],
-    intro: [['YUMEKO', 'Socorro! Roubaram as cargas do Chapa!'], ['YUMEKO', 'Foram o Takamatsu no Mori e o Gozo na Coxa!'], ['CHAPA', 'Cargas do Chapa? Ninguém mexe no que é do Chapa.'], ['SIMÃO', 'Japão tem trem-bala? Pois o trem-bala sou eu.']],
+    intro: [['YUMEKO', 'Socorro! Roubaram as cargas do Chapa!'], ['YUMEKO', 'Foram o Takamassu no Muro e o Gozo na Coxa!'], ['CHAPA', 'Cargas do Chapa? Ninguém mexe no que é do Chapa.'], ['SIMÃO', 'Japão tem trem-bala? Pois o trem-bala sou eu.']],
     waves: [{ x: 260, e: [['ninja', 1], ['ninja', -1], ['yakuza', 1]] }, { x: 700, e: [['ninjarco', 1], ['ninja', 1], ['ninja', -1], ['yakuza', -1]], say: [['ABILABA', 'Esses ninja pula muito. Desce aqui que eu quero conversar!']] }, { x: 1600, e: [['yakuza', 1], ['ninjarco', -1], ['ninja', 1], ['ninja', -1], ['yakuza', 1]] },
       { x: 1900, mini: 'gozo', say: [['GOZO NA COXA', 'Dinamite pra um, katana pro outro!']] },
       { x: 2200, e: [['ninja', 1], ['ninja', -1], ['yakuza', 1], ['ninjarco', -1], ['ninjarco', 1]] }, { x: 2350, boss: 'takamatsu' }],
-    bossIntro: [['TAKAMATSU NO MORI', 'Hehe! As caixas agora são nossas!'], ['CHAPA', 'Devolve as minhas cargas, rapaz.']],
-    bossOutro: [['TAKAMATSU NO MORI', 'Leva as caixas... leva...'], ['YUMEKO', 'Obrigada! Levem essas armaduras: guerreiro de verdade veste vermelho.'], ['MR. DELÍCIA', 'Vermelho combina com o meu buraco negro.']] },
+    bossIntro: [['TAKAMASSU NO MURO', 'Hehe! As caixas agora são nossas!'], ['CHAPA', 'Devolve as minhas cargas, rapaz.']],
+    bossOutro: [['TAKAMASSU NO MURO', 'Leva as caixas... leva...'], ['YUMEKO', 'Obrigada! Levem essas armaduras: guerreiro de verdade veste vermelho.'], ['MR. DELÍCIA', 'Vermelho combina com o meu buraco negro.']] },
   '4-3': { name: 'MUNDO QUADRADO', music: 'ch4c', len: 2600, shopX: 1260, enemies: ['zumbiq', 'esqueletoq', 'blocobomba'], vendor: ['moscou', 'chacal'],
     intro: [[M4, 'Chapa, tá tudo quadrado! Até as nuvens!'], ['ABILABA', 'Aqui eu quebro tudo no soco, igual lá em casa.']],
     waves: [{ x: 260, e: [['zumbiq', 1], ['zumbiq', -1], ['esqueletoq', 1]] }, { x: 700, e: [['blocobomba', 1], ['zumbiq', 1], ['esqueletoq', -1], ['zumbiq', -1]], say: [['SIMÃO', 'Sai de perto que esse aí explode!']] }, { x: 1600, e: [['zumbiq', 1], ['blocobomba', -1], ['esqueletoq', 1], ['zumbiq', -1], ['blocobomba', 1]] },

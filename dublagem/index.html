@@ -78,6 +78,7 @@ header p{margin:0;color:var(--dim);font-size:14px}
 .item{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;background:transparent;border:1px solid var(--line);text-align:left;padding:8px 10px;border-radius:10px;min-height:44px}
 .item.atual{border-color:var(--acc);background:#ffd23a14}
 .item .ok{color:var(--ok);font-weight:800}
+.item.falta .ok{color:var(--rec)}
 .item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
 .item em{color:var(--dim);font-size:12px;font-style:normal}
 .exportar{background:#2b1144;border:2px solid var(--acc);border-radius:18px;padding:16px;margin:20px 0}
@@ -104,13 +105,15 @@ header p{margin:0;color:var(--dim);font-size:14px}
       <button id="ouvir" disabled>▶ Ouvir</button>
       <button id="ant">◀ Anterior</button>
       <button id="prox" class="pri">Próxima ▶</button>
+      <button id="proxFalta">Próxima que falta ⏭</button>
     </div>
     <div id="msg"></div>
   </section>
 
   <section class="exportar">
     <h2>Terminou? Exportar</h2>
-    <p style="margin:4px 0;color:var(--dim);font-size:14px">Junta tudo num MP3 só, na ordem, com um bip antes de cada fala e um roteiro com os tempos. Também dá pra baixar as falas separadas.</p>
+    <p style="margin:4px 0;color:var(--dim);font-size:14px">Junta as falas que você gravou num MP3 só, na ordem, com um bip antes de cada fala e um roteiro com os tempos. Também dá pra baixar as falas separadas.</p>
+    <label style="display:flex;gap:8px;align-items:center;min-height:44px;font-size:14px"><input type="checkbox" id="inclOrig" style="width:22px;height:22px"> Incluir também as falas que já estão no jogo</label>
     <div class="acoes">
       <button id="whats">Compartilhar no WhatsApp</button>
       <button id="baixarMp3">Baixar MP3</button>
@@ -120,6 +123,8 @@ header p{margin:0;color:var(--dim);font-size:14px}
   </section>
 
   <h2 style="font-size:18px;color:var(--dim)">Todas as falas</h2>
+  <p style="margin:0 0 8px;color:var(--dim);font-size:14px">✔ = já gravada (as que dizem "já no jogo" são as dublagens que o jogo já tem) · ● = falta dublar</p>
+  <label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="soFaltam" style="width:22px;height:22px"> Mostrar só as que faltam</label>
   <div id="itens" class="itens"></div>
 </main>
 
@@ -147,8 +152,8 @@ $('dublador').addEventListener('input', () => { try { localStorage.setItem('dubl
 // ---------- lista de personagens ----------
 async function lista() {
   const chaves = new Set(await dbKeys());
-  const card = p => { const n = p.linhas.filter(l => chaves.has(p.id + '/' + l.cod)).length;
-    return `<button class="pers" data-id="${esc(p.id)}"><b>${esc(p.nome)}</b><small>${n} de ${p.linhas.length} falas gravadas</small><div class="barra"><i style="width:${100 * n / p.linhas.length}%"></i></div></button>`; };
+  const card = p => { const n = p.linhas.filter(l => chaves.has(p.id + '/' + l.cod) || l.audio).length, f = p.linhas.length - n;
+    return `<button class="pers" data-id="${esc(p.id)}"><b>${esc(p.nome)}</b><small>${n} de ${p.linhas.length} gravadas · ${f ? f + ' faltando' : 'completo!'}</small><div class="barra"><i style="width:${100 * n / p.linhas.length}%"></i></div></button>`; };
   $('gradeJog').innerHTML = ROT.filter(p => p.grupo === 'Jogáveis').map(card).join('');
   $('gradeOut').innerHTML = ROT.filter(p => p.grupo !== 'Jogáveis').map(card).join('');
 }
@@ -156,7 +161,7 @@ document.addEventListener('click', e => { const b = e.target.closest('.pers'); i
 
 async function abrir(id) {
   P = ROT.find(p => p.id === id); takes = {}; pronto = null; $('whats').textContent = 'Compartilhar no WhatsApp';
-  for (const l of P.linhas) { const t = await dbGet(P.id + '/' + l.cod); if (t) takes[l.cod] = t; }
+  for (const l of P.linhas) { const t = await dbGet(P.id + '/' + l.cod); if (t) takes[l.cod] = t; else if (l.audio) takes[l.cod] = { url: l.audio, orig: true, dur: 0 }; }
   idx = Math.max(0, P.linhas.findIndex(l => !takes[l.cod]));
   $('lista').classList.add('hide'); $('estudio').classList.remove('hide'); $('voltar').classList.remove('hide');
   $('nomeP').textContent = P.nome; mostrar(); scrollTo(0, 0);
@@ -173,11 +178,12 @@ function mostrar() {
   $('barraT').style.width = takes[l.cod] ? '100%' : '0';
   $('ouvir').disabled = !takes[l.cod]; $('ant').disabled = idx === 0;
   $('prox').textContent = idx === P.linhas.length - 1 ? 'Fim ✔' : 'Próxima ▶';
-  $('msg').textContent = takes[l.cod] ? 'Já gravada. Ouça, regrave ou siga para a próxima.' : '';
+  $('msg').textContent = takes[l.cod] ? (takes[l.cod].orig ? 'Essa já foi dublada e está no jogo. Pode ouvir ou regravar se quiser.' : 'Já gravada. Ouça, regrave ou siga para a próxima.') : 'Falta dublar.';
   $('rec').textContent = takes[l.cod] ? 'REGRAVAR' : 'GRAVAR';
   const feitas = Object.keys(takes).length;
-  $('prog').textContent = `${feitas} de ${P.linhas.length} gravadas`;
-  $('itens').innerHTML = P.linhas.map((x, i) => `<button class="item${i === idx ? ' atual' : ''}" data-i="${i}"><span class="ok">${takes[x.cod] ? '✔' : ''}</span><span>${esc(x.texto ? x.texto : x.titulo)}<br><em>${esc(x.cat)} · ${esc(x.titulo)}</em></span><em>${x.limite}s</em></button>`).join('');
+  $('prog').textContent = `${feitas} de ${P.linhas.length} gravadas · ${P.linhas.length - feitas} faltando`;
+  const so = $('soFaltam').checked;
+  $('itens').innerHTML = P.linhas.map((x, i) => so && takes[x.cod] ? '' : `<button class="item${i === idx ? ' atual' : ''}${takes[x.cod] ? '' : ' falta'}" data-i="${i}"><span class="ok">${takes[x.cod] ? '✔' : '●'}</span><span>${esc(x.texto ? x.texto : x.titulo)}<br><em>${esc(x.cat)} · ${esc(x.titulo)}${takes[x.cod] && takes[x.cod].orig ? ' · já no jogo' : takes[x.cod] ? ' · gravada agora' : ' · FALTA'}</em></span><em>${x.limite}s</em></button>`).join('');
 }
 $('itens').addEventListener('click', e => { const b = e.target.closest('.item'); if (b) { parar(); idx = +b.dataset.i; mostrar(); scrollTo({ top: 0, behavior: 'smooth' }); } });
 $('ant').onclick = () => { parar(); if (idx > 0) { idx--; mostrar(); } };
@@ -222,11 +228,15 @@ $('rec').onclick = async () => {
   };
   requestAnimationFrame(passo);
 };
-$('ouvir').onclick = () => { const t = takes[P.linhas[idx].cod]; if (!t) return; parar(); ouvindo = new Audio(URL.createObjectURL(t.blob)); ouvindo.play().catch(() => {}); };
+$('ouvir').onclick = () => { const t = takes[P.linhas[idx].cod]; if (!t) return; parar(); ouvindo = new Audio(t.blob ? URL.createObjectURL(t.blob) : t.url); ouvindo.play().catch(() => {}); };
+$('soFaltam').onchange = () => mostrar();
+$('inclOrig').onchange = () => { pronto = null; $('whats').textContent = 'Compartilhar no WhatsApp'; };
+$('proxFalta').onclick = () => { parar(); const n = P.linhas.length; for (let k = 1; k <= n; k++) { const j = (idx + k) % n; if (!takes[P.linhas[j].cod]) { idx = j; mostrar(); return; } } $('msg').textContent = 'Não falta nenhuma! Agora é só exportar.'; };
 
 // ---------- exportação ----------
 const SR = 44100;
-async function pcm(blob) {
+async function pcm(t) {
+  const blob = t.blob || await (await fetch(t.url)).blob();
   const ac = new (window.AudioContext || window.webkitAudioContext)();
   const b = await ac.decodeAudioData(await blob.arrayBuffer()); ac.close();
   const off = new OfflineAudioContext(1, Math.ceil(b.duration * SR), SR);
@@ -250,16 +260,17 @@ const mmss = t => `${String(Math.floor(t / 60)).padStart(2, '0')}:${(t % 60).toF
 
 async function montar() {
   if (typeof lamejs === 'undefined') throw new Error('Sem internet para carregar o conversor de MP3. Tente de novo com conexão.');
-  const feitas = P.linhas.map((l, i) => [l, i]).filter(([l]) => takes[l.cod]);
-  if (!feitas.length) throw new Error('Nenhuma fala gravada ainda.');
+  const inclOrig = $('inclOrig').checked;
+  const feitas = P.linhas.map((l, i) => [l, i]).filter(([l]) => takes[l.cod] && (inclOrig || !takes[l.cod].orig));
+  if (!feitas.length) throw new Error('Você ainda não gravou nenhuma fala nova.');
   const partes = [silencio(0.5)], rot = [`DUBLAGEM — ${P.nome}  (${feitas.length} de ${P.linhas.length} falas)`, `Dublador: ${$('dublador').value || '-'}`, `Cada fala começa logo depois de um BIP. Código = nome da fala no jogo.`, ''];
   const sep = [];
   let t = 0.5;
   for (const [l, i] of feitas) {
     $('msgExp').textContent = `Preparando fala ${sep.length + 1} de ${feitas.length}…`;
-    const v = await pcm(takes[l.cod].blob);
+    const v = await pcm(takes[l.cod]);
     partes.push(bip(), silencio(0.35)); t += 0.12 + 0.35;
-    rot.push(`${String(i + 1).padStart(2, '0')}  ${mmss(t)}  [${l.cod}]  ${l.cat} — ${l.titulo}${l.texto ? '  "' + l.texto + '"' : ''}`);
+    rot.push(`${String(i + 1).padStart(2, '0')}  ${mmss(t)}  [${l.cod}]${takes[l.cod].orig ? ' (já no jogo)' : ''}  ${l.cat} — ${l.titulo}${l.texto ? '  "' + l.texto + '"' : ''}`);
     partes.push(v, silencio(1.2)); t += v.length / SR + 1.2;
     sep.push({ nome: `${String(i + 1).padStart(2, '0')}_${l.cod}.mp3`, pcm: v });
   }
